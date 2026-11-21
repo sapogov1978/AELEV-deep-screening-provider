@@ -1,5 +1,12 @@
 # Changelog
 
+- 2026-11-21: remove the stale CVE-2026-76844/zlib applicability mapping so an
+  unreviewed HIGH/CRITICAL finding blocks the gate; preserve the independent
+  CVE-2026-85091 rule and all other dispositions. Refresh only the evaluator's
+  profile hash and add bounded fail-closed regressions. The
+  [review](docs/audit/runtime-security-rule-correction-20261121.md) retains the
+  open native/startup/PAM/CPython gates; no new image or admission is claimed.
+
 ## Unreleased
 
 - Verified signed v0.2.4: exact tag identity, per-platform SLSA/SPDX, both
