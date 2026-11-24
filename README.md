@@ -6,6 +6,14 @@ material over mutually authenticated HTTPS and calls the OpenAI Responses API.
 Model ID, prompt and credential remain provider-owned and never cross the
 opaque port.
 
+The active transport uses [owner-managed mTLS](docs/adr/0003-owner-managed-mtls-lifecycle.md)
+with `pem-files-v1`, exact peer identities and the existing fresh owner
+certificate-lifecycle report. Runtime has no identity-agent dependency. Model,
+prompt and opaque contract are unchanged; rebuilt-source/image admission remains
+a separate gate.
+
+## Historical releases
+
 Release [v0.2.4](docs/audit/provider-release-v0.2.4-20261113.md) closes
 existing-session admission after CA/SVID replacement under ADR-0002. Signatures,
 both native security profiles and one selected actual real-material replay are

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "profile": "opaque-python-provider-bookworm-v1",
-  "reviewed_at": "2026-11-13T12:45:00.189143+00:00",
-  "scope": "Default opaque mTLS entrypoint, corrected current-handshake admission under ADR-0002; Python 3.13.7 / Debian Bookworm, UID 10001, read-only root, zero capabilities and no-new-privileges. Source/TLS review: docs/audit/runtime-security-20261113.md. Existing exact CVE/package conditions remain mandatory. Not general-purpose OS use or platform/site admission.",
+  "reviewed_at": "2026-11-24T10:39:49.825381+00:00",
+  "scope": "Current owner-managed PEM/lifecycle receiver source reviewed on 2026-11-24; see docs/audit/runtime-security-20261124.md. No new image scan, signature, live quality or production issuer admission is claimed. Historical restricted-runtime baseline (not qualification of this rebuilt image): Default opaque mTLS entrypoint, corrected current-handshake admission under ADR-0002; Python 3.13.7 / Debian Bookworm, UID 10001, read-only root, zero capabilities and no-new-privileges. Source/TLS review: docs/audit/runtime-security-20261113.md. Existing exact CVE/package conditions remain mandatory. Not general-purpose OS use or platform/site admission.",
   "python_version": "3.13.7",
   "application_sources_sha256": {
     "src/aelev_deep_screening_provider/__init__.py": "aecc1815495051fb9cd640d10ec35182ac802034b91e9c05731039b9b0b048c7",
@@ -12,7 +12,7 @@
     "src/aelev_deep_screening_provider/engine.py": "d66a859964bfc8ebe71d3e99768acf3c33fc5faa1a0d7e40950e608a83a50e75",
     "src/aelev_deep_screening_provider/health.py": "98d1b26f17c0d9fe66007850cae08e922b7f7151e440f434172902a3f8a53f90",
     "src/aelev_deep_screening_provider/media.py": "3e8ebb9ed73a3a9974a7a40f8e4339ba79e1d3c3e765e84f32628378d2ac71fa",
-    "src/aelev_deep_screening_provider/tls_identity.py": "19d4fd5bb1a00446bbbeb744edb212de1f69990f5a0ec37248e22d32858c87cf",
+    "src/aelev_deep_screening_provider/tls_identity.py": "d4e1e3b4c3747c3597d958fa9d6907b8066a3dd0e97bae52530ef8447e4a0b97",
     "src/aelev_deep_screening_provider/tls_server.py": "5365715854cd85fc0ff4d29813193197fd83b11ec31b1847a7cad53d66b272e4"
   },
   "dependency_lock_sha256": "5f69f6ec0ae7ca9daa3514d76b70efc1e6891d68ce3c31370b9993a0e3bce22b",

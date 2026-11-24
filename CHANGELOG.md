@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-11-24: replaced the identity-agent delivery receiver with explicit owner-managed `pem-files-v1` and the existing ADR-0166 full-set lifecycle report. Exact peer mTLS, key/chain/purpose checks, hot reload and session trust remain. Owner settings/report IDs are explicit, with no global filename, issuer access, new dependency, model/prompt or opaque contract change. Real-TLS fixtures cover lifecycle failures and rotation; new source/image security admission remains separate.
+
 ## Unreleased
 
 - Verified signed v0.2.4: exact tag identity, per-platform SLSA/SPDX, both

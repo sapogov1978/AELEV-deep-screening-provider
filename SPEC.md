@@ -15,17 +15,20 @@ SHA-256 digest of [release.json](release.json). Requests and responses use the
 envelope in [contracts/opaque-compute-v1.json](contracts/opaque-compute-v1.json).
 No provider, model, prompt, upstream body or credential is disclosed.
 
-The port additionally requires exact SPIFFE peer authorization and renewable
-TLS material under [ADR-0001](docs/adr/0001-tls-identity-lifecycle.md). A trusted
-CA alone is insufficient. An unauthorized connection cannot dispatch buffered
-HTTP bytes. Production consumes fresh `spire-file-v1` output, replaces leaf
-and CA contexts for new handshakes and blocks stale, changed or withdrawn
-material. Subsequent requests on existing sessions also require current
-owned identity and an unexpired exact client identity. Under
-[ADR-0002](docs/adr/0002-session-trust-lifecycle.md), every dispatch also requires
-the exact current SSLContext used by that connection's completed handshake.
-CA/SVID replacement therefore blocks an old keep-alive request with 503 and
-Connection: close before inference; in-flight inference retains its deadline.
+The port requires exact peer URI authorization and owner-managed `pem-files-v1`
+under [ADR-0003](docs/adr/0003-owner-managed-mtls-lifecycle.md). A trusted CA alone
+is insufficient. Immutable identity policy and explicit
+`AELEV_PROVIDER_CERTIFICATE_LIFECYCLE_CONFIG` bind the existing owner full-set
+report to the actual own leaf. Missing, unhealthy, foreign or stale reports
+(checked_at older than180 seconds), changed settings and invalid TLS material
+block dispatch. The ordinary leaf/CA lifecycle profile requires >30 days runway.
+Production uses an approved external issuer, not blanket admission of local PKI.
+
+The current certificate/key/CA and exact peer identity are revalidated without
+last-good fallback. [ADR-0002](docs/adr/0002-session-trust-lifecycle.md) retains
+each handshake context and rejects further old-session dispatch after material
+replacement, with503 and Connection: close. A fresh report alone does not change
+that TLS context. In-flight inference retains its original deadline.
 
 Inference output contains `decision` (`SUITABLE`, `UNSUITABLE` or `REVIEW`),
 bounded candidate groups, exact evidence URLs/digests and `unknown_scope`.
@@ -77,7 +80,7 @@ Those account-level properties remain admission gates.
 ## Readiness and release
 
 Security admission uses the [reviewed runtime profile](security/runtime-profile.json)
-and [current TLS review](docs/audit/runtime-security-20261113.md), retaining
+and [current source review](docs/audit/runtime-security-20261124.md), retaining
 the earlier [CVE-specific evidence](docs/audit/runtime-security-20261111.md). It is scoped
 to the default opaque entrypoint under non-root, read-only, no-capabilities and
 no-new-privileges conditions. The owner verifies those conditions at deployment.

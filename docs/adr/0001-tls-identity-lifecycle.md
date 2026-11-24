@@ -1,5 +1,7 @@
 # ADR-0001: Exact peer identity and renewable TLS material
 
+> Historical delivery decision: the active owner-managed PEM/lifecycle contract is [ADR-0003](0003-owner-managed-mtls-lifecycle.md), accepted2026-11-24. This document no longer requires an identity agent.
+
 - Status: accepted for the production-admission goal, 2026-11-11.
 - Scope: the opaque HTTPS port, without changing inference or dependency locks.
 
