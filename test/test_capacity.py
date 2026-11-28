@@ -33,7 +33,7 @@ def test_overlapping_http_inference_is_busy_without_a_second_upstream_call() -> 
             first = pool.submit(engine.infer, MODEL_INPUT)
             assert entered.wait(2)
             try:
-                response = asyncio.run(request(app, "POST", "/v1/infer", envelope()))
+                response = asyncio.run(request(app, "POST", "/v1/analyze", envelope()))
                 assert response.status_code == 503
                 assert response.json() == {"detail": "PROVIDER_BUSY"}
                 assert calls == 1 and not first.done()

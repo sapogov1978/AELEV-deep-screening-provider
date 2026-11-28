@@ -169,7 +169,13 @@ class FakeEngine:
 
 def test_http_contract_discloses_no_implementation_identity() -> None:
     app = create_app(FakeEngine(), DIGEST)
-    status = asyncio.run(request(app, "GET", "/v1/status")).json()
+    ready = asyncio.run(request(app, "GET", "/readyz"))
+    assert ready.status_code == 200
+    assert ready.json() == {"status": "ready"}
+    assert ready.headers["Cache-Control"] == "no-store"
+    status = json.loads(ready.headers["X-AELEV-Compute-Readiness"])
+    assert status["release_digest"] == DIGEST
+    assert asyncio.run(request(app, "GET", "/v1/status")).status_code == 404
     assert status["state"] == "READY"
     assert set(status) == {
         "schema_version",
@@ -181,19 +187,22 @@ def test_http_contract_discloses_no_implementation_identity() -> None:
         "capabilities",
         "observed_at",
     }
-    response = asyncio.run(request(app, "POST", "/v1/infer", envelope()))
+    response = asyncio.run(request(app, "POST", "/v1/analyze", envelope()))
     assert response.status_code == 200
     assert response.json()["output"] == OUTPUT
     assert "openai" not in json.dumps(response.json()).lower()
+    assert asyncio.run(request(app, "POST", "/v1/infer", envelope())).status_code == 404
 
 
-def test_blocked_status_needs_no_api_call() -> None:
-    response = asyncio.run(
-        request(
-            create_app(None, DIGEST, "PROVIDER_CREDENTIAL_UNREADABLE"),
-            "GET",
-            "/v1/status",
-        )
-    )
-    assert response.json()["state"] == "BLOCKED"
-    assert response.json()["blocker"] == "PROVIDER_CREDENTIAL_UNREADABLE"
+def test_liveness_and_blocked_readiness_need_no_api_call() -> None:
+    app = create_app(None, DIGEST, "PROVIDER_CREDENTIAL_UNREADABLE")
+    live = asyncio.run(request(app, "GET", "/healthz"))
+    assert live.status_code == 200
+    assert live.json() == {"status": "ok"}
+
+    ready = asyncio.run(request(app, "GET", "/readyz"))
+    assert ready.status_code == 503
+    assert ready.json() == {"detail": "PROVIDER_CREDENTIAL_UNREADABLE"}
+    status = json.loads(ready.headers["X-AELEV-Compute-Readiness"])
+    assert status["state"] == "BLOCKED"
+    assert status["blocker"] == "PROVIDER_CREDENTIAL_UNREADABLE"

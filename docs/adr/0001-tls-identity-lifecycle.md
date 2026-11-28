@@ -1,57 +1,22 @@
-# ADR-0001: Exact peer identity and renewable TLS material
+# ADR-0001. Точная идентификация другой стороны и обновляемые материалы TLS
 
-> Historical delivery decision: the active owner-managed PEM/lifecycle contract is [ADR-0003](0003-owner-managed-mtls-lifecycle.md), accepted2026-11-24. This document no longer requires an identity agent.
+> Историческое решение о доставке сертификатов. Действующий порядок управления комплектом PEM и его жизненным циклом утвердили 24 ноября 2026 года. В нём агент удостоверений не требуется. [ADR-0003](0003-owner-managed-mtls-lifecycle.md)
 
-- Status: accepted for the production-admission goal, 2026-11-11.
-- Scope: the opaque HTTPS port, without changing inference or dependency locks.
+- Статус принят для допуска в рабочую среду 11 ноября 2026 года.
+- Область действия охватывает непрозрачный интерфейс HTTPS. Вычисления и закреплённые зависимости сохраняются.
 
-The released port required a client certificate from a trusted CA but did not
-authorize its exact SPIFFE URI. Its TLS context was loaded only at startup.
-These properties do not satisfy permanent workload-identity admission.
+В выпущенной версии интерфейс требовал клиентский сертификат от доверенного центра сертификации, при этом точный URI SPIFFE клиента не проверялся. Контекст TLS загружался один раз при запуске. Этих условий недостаточно для постоянного допуска на основе удостоверения рабочей нагрузки.
 
-The TLS root now includes immutable `identity.json` policy with exactly
-`schema_version=1`, `environment`, `delivery`, `server_spiffe_id` and
-`client_spiffe_id`. Both identities are canonical, distinct and belong to this
-functional owner and trust domain. A changed policy blocks use until a new
-controlled deployment. It does not silently grant a different client.
+Каталог TLS теперь содержит неизменяемую политику `identity.json` ровно с пятью полями `schema_version=1`, `environment`, `delivery`, `server_spiffe_id` и `client_spiffe_id`. Оба идентификатора имеют каноническую форму, различаются и относятся к этому функциональному владельцу и его домену доверия. Изменение политики блокирует работу до нового контролируемого развёртывания и не даёт другому клиенту доступ автоматически.
 
-Production requires public `spire-file-v1` delivery: a fresh READY
-`current.json` names immutable `generations/<64 hex>/tls.pem` and `bundle.pem`.
-The recipient checks environment, exact identity, freshness within 20 seconds,
-expiry within 3900 seconds, exact file hashes, private-key mode, real leaf
-identity/expiry/serial and key/chain validity. Symlinks, non-regular files,
-large inputs and CA certificates used as leaves are rejected. The consumer
-never reads SPIRE registrations, bootstrap tokens or issuer keys.
+Для рабочей среды требуется открытый механизм доставки `spire-file-v1`. Актуальный файл `current.json` в состоянии `READY` указывает на неизменяемые `generations/<64 hex>/tls.pem` и `bundle.pem`. Получатель проверяет среду, точный идентификатор, давность отчёта не более 20 секунд, срок действия в пределах 3900 секунд, точные хеши файлов, права на закрытый ключ, фактический идентификатор, срок действия и серийный номер конечного сертификата, а также ключ и цепочку. Символьные ссылки, файлы особых типов, слишком большие входные данные и сертификаты центра в роли конечных отклоняются. Потребитель не читает регистрации SPIRE, токены начальной настройки и ключи центра выдачи.
 
-The PEM layout remains available only with explicit `delivery=pem-files-v1`
-and a local/test environment. Production never falls back to PEM, HTTP or the
-last good generation after withdrawal or corruption.
+Размещение PEM доступно только в локальной или тестовой среде при явном `delivery=pem-files-v1`. После отзыва или повреждения материалов в рабочей среде сервис блокирует подключение. Он не переключается на PEM, HTTP или предыдущий исправный комплект.
 
-Certificate validation uses bounded in-memory TLS handshakes through the
-[public Python SSL APIs](https://docs.python.org/3.13/library/ssl.html#memory-bio-support),
-without a socket, subprocess, new dependency, private certificate parser or
-custom ASN.1 decoder. The verification-disabled inspection endpoint is only
-an in-memory probe of the same owned material; its opposite endpoint performs
-normal X.509 chain/purpose verification. The network listener always requires
-a verified client certificate. No OpenAI credential enters this mechanism.
+Для проверки сертификатов выполняются ограниченные рукопожатия TLS в памяти. Проверка пользуется открытым API Python без сокетов, дочерних процессов, новых зависимостей, закрытого анализатора сертификатов или собственного декодера ASN.1. Сторона с отключённой проверкой служит только для просмотра собственных материалов в памяти. Другая сторона в том же рукопожатии штатно проверяет цепочку и назначение сертификата X.509. Сетевой обработчик всегда требует проверенный сертификат клиента. Ключ OpenAI в этом механизме не используется. [Открытый API Python для SSL](https://docs.python.org/3.13/library/ssl.html#memory-bio-support)
 
-New handshakes select a fresh TLS context, including replacement trust roots.
-The pinned Uvicorn protocol authorizes exactly one client URI SAN before
-HTTP parsing. Rejected transports also discard already buffered bytes.
-Every subsequent request checks fresh owned material and peer expiry before
-dispatching to the application. An established TLS session is not reverified
-against a replacement CA; immediate peer isolation requires the separate
-operator/network revocation path. Withdrawn owned delivery blocks requests on
-existing sessions as well as new handshakes.
+Для нового рукопожатия выбирается актуальный контекст TLS с обновлёнными корнями доверия. Закреплённая версия протокола Uvicorn допускает ровно один URI клиента в SAN до разбора HTTP. При отклонении соединения отбрасываются и уже накопленные данные. Перед каждым следующим запросом провайдер проверяет актуальность собственных материалов и срок действия сертификата другой стороны. Установленный сеанс TLS не проходит повторную проверку по новому центру сертификации. Для немедленной изоляции клиента требуется отдельный механизм отзыва оператором или на уровне сети. Отзыв собственных материалов блокирует запросы как в существующих сеансах, так и при новых рукопожатиях.
 
-Local readiness combines initialized inference and current identity. Its
-producer renews the marker every second; the probe rejects a marker older
-than five seconds, a dead process or an absent listener. The probe reads no
-key and performs no upstream request.
+Локальная готовность требует инициализированных вычислений и действующих удостоверений. Обслуживающий процесс обновляет отметку каждую секунду. Проверка завершается неуспешно при отметке старше пяти секунд, завершившемся процессе или закрытом порте. Она проходит без чтения ключа и внешних запросов.
 
-Real-TLS tests cover exact/foreign/missing/multiple URI SAN, unauthorized POST
-dispatch, no-SNI clients, leaf renewal, CA replacement/removal, existing-session
-withdrawal, stale or damaged delivery and actual client certificate purpose.
-They use ephemeral certificates and a counting test application, without an
-OpenAI call. Native issuance, exact-image controls and live inference remain
-separate deployment and release evidence.
+Тесты на реальных соединениях TLS охватывают точный, чужой, отсутствующий и множественный URI в SAN, блокировку неразрешённого `POST`, клиентов без SNI, обновление конечного сертификата, замену и удаление центра сертификации, отзыв материалов существующего сеанса, устаревшую или повреждённую доставку и фактическое назначение клиентского сертификата. Тесты используют временные сертификаты и приложение, которое считает вызовы. Запросы к OpenAI не выполняются. Выпуск сертификатов в целевой среде, меры защиты точного образа и реальные вычисления подтверждаются отдельно для развёртывания и выпуска.

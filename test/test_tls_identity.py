@@ -106,12 +106,12 @@ def running(
     app = FastAPI()
     calls: list[str] = []
 
-    @app.get("/v1/status")
-    def status() -> dict[str, str]:
+    @app.get("/readyz")
+    def readyz() -> dict[str, str]:
         calls.append("status")
-        return {"state": "READY"}
+        return {"status": "ready"}
 
-    @app.post("/v1/infer")
+    @app.post("/v1/analyze")
     def infer() -> dict[str, str]:
         calls.append("infer")
         return {"outcome": "REVIEW"}
@@ -158,7 +158,7 @@ def request(
     try:
         connection.request(
             "POST" if infer else "GET",
-            "/v1/infer" if infer else "/v1/status",
+            "/v1/analyze" if infer else "/readyz",
             body=b'{"input":"must-not-dispatch"}' if infer else None,
         )
         response = connection.getresponse()
@@ -231,14 +231,14 @@ def test_existing_connection_does_not_dispatch_after_identity_withdrawal(
         "localhost", port, context=context, timeout=3
     )
     try:
-        connection.request("GET", "/v1/status")
+        connection.request("GET", "/readyz")
         first = connection.getresponse()
         first.read()
         assert first.status == 200
         marker = json.loads((root / "owner-report.json").read_text())
         marker["ready"] = False
         (root / "owner-report.json").write_text(json.dumps(marker))
-        connection.request("POST", "/v1/infer", body=b"{}")
+        connection.request("POST", "/v1/analyze", body=b"{}")
         blocked = connection.getresponse()
         assert blocked.status == 503
         assert json.loads(blocked.read()) == {
@@ -270,13 +270,13 @@ def test_existing_connection_cannot_outlive_replacement_of_its_ca(
         "localhost", port, context=context, timeout=3
     )
     try:
-        connection.request("GET", "/v1/status")
+        connection.request("GET", "/readyz")
         first = connection.getresponse()
         first.read()
         assert first.status == 200
         replacement = Authority(tmp_path / "replacement-authority")
         delivered(root, replacement, *replacement.leaf([SERVER]))
-        connection.request("POST", "/v1/infer", body=b"{}")
+        connection.request("POST", "/v1/analyze", body=b"{}")
         blocked = connection.getresponse()
         assert blocked.status == 503
         assert json.loads(blocked.read()) == {
@@ -382,15 +382,14 @@ def test_callback_context_survives_hrr_gc_and_identity_renewal(
                 "-msg",
             ],
             input=(
-                "GET /v1/status HTTP/1.1\r\nHost: localhost\r\n"
-                "Connection: close\r\n\r\n"
+                "GET /readyz HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n"
             ),
             text=True,
             capture_output=True,
             check=True,
             timeout=10,
         )
-        assert "200 OK" in result.stdout and '{"state":"READY"}' in result.stdout
+        assert "200 OK" in result.stdout and '{"status":"ready"}' in result.stdout
         gc.collect()
         assert (
             "cf21ad74e59a6111be1d8c021e65b891c2a211167abb8c5e079e09e2c8a8339c"

@@ -1,18 +1,12 @@
-# Tasks
+# Задачи
 
-- [x] Add bounded digest-bound inline file/image transport without source fetch,
-  persistent uploads or changing the opaque envelope.
-- [x] Make blocked inference unhealthy and prove it in a networkless Docker CI test.
-- [x] Supply a provider-specific OpenAI API key outside Git.
-- [x] Publish and verify a signed multi-platform image with SBOM and provenance.
-- [x] Run bounded HTML `SENSOR_SURFACE` replay with real collected material,
-  evidence-binding checks and a withheld-evidence case; see
-  [provider-release-v0.1.1-20261110.md](docs/audit/provider-release-v0.1.1-20261110.md).
-- [x] Review bounded real PDF, spreadsheet, image and multilingual inference on
-  candidate v0.2.1; see [evaluation](docs/audit/provider-evaluation-v0.2.1-20261110.md).
-- [x] Verify the hardened exact v0.2.2 release on both native architectures
-  against raw scans and the restricted reviewed execution profile; replay and
-  review all seven cases in the [final report](docs/audit/provider-release-v0.2.2-20261111.md).
-- [ ] Admit owner-collected binary inputs in the deployed functional service.
-- [ ] Complete functional-owner admission and deployed worker E2E.
-- [ ] Exercise the exact image with production mTLS identities.
+- [x] Передавать ограниченный объём файлов и изображений внутри запроса с привязкой к хешу. Сохраняются исходные границы загрузки и непрозрачная оболочка контракта.
+- [x] Отражать заблокированные вычисления в состоянии неготовности контейнера и подтвердить это тестом Docker без сети в CI.
+- [x] Подготовить для провайдера отдельный ключ доступа к вычислительному API и хранить его вне Git.
+- [x] Опубликовать и проверить подписанный образ для нескольких архитектур с ведомостью компонентов (SBOM) и подтверждением происхождения.
+- [x] Проверить `SENSOR_SURFACE` на собранных HTML-материалах, включая привязку доказательств и случай без доступного доказательства. [Отчёт о выпуске v0.1.1](https://github.com/sapogov1978/AELEV-deep-screening-provider/blob/aedf700205d0b127fab875e4736ef070f2ddff7a/docs/audit/provider-release-v0.1.1-20261110.md)
+- [x] Проверить ответы на реальные PDF, таблицы, изображения и многоязычные материалы на кандидате v0.2.1. [Отчёт о проверке](https://github.com/sapogov1978/AELEV-deep-screening-provider/blob/aedf700205d0b127fab875e4736ef070f2ddff7a/docs/audit/provider-evaluation-v0.2.1-20261110.md)
+- [x] Проверить точный подписанный образ v0.2.2 на обеих нативных архитектурах по исходным результатам сканирования и утверждённому профилю исполнения. Повторить и оценить все семь случаев. [Отчёт о выпуске v0.2.2](https://github.com/sapogov1978/AELEV-deep-screening-provider/blob/aedf700205d0b127fab875e4736ef070f2ddff7a/docs/audit/provider-release-v0.2.2-20261111.md)
+- [ ] Подтвердить, что развёрнутый Deep Screening собирает разрешённые PDF, таблицу и изображение, передаёт их провайдеру и сохраняет результат с проверенной привязкой доказательств к хешам исходных файлов.
+- [ ] Утвердить конкретный образ для выбранной исследовательской инструкции Deep Screening в `owner-admission.json`. Обработать одно выбранное задание при общей паузе и сверить сохранённый результат и подтверждение Kafka, если результат подлежит публикации.
+- [ ] С развёрнутого Deep Screening проверить подключение к подписанному образу провайдера с рабочими сертификатами mTLS клиента и сервера. Зафиксировать хеш запущенного образа, адрес провайдера, успешный ответ `/readyz` и ожидаемый хеш дескриптора выпуска в заголовке готовности. [Требования к сертификатам](docs/adr/0003-owner-managed-mtls-lifecycle.md)

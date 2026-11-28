@@ -1,14 +1,31 @@
-# Repository Instructions
+# Правила репозитория
 
-Keep README.md linked to the local documentation map in DOCUMENTATION.md and to https://github.com/sapogov1978/aelev/blob/main/docs/encyclopedia/deep-provider.md. Retain this repository's normative and operational documentation with every release. Use the documentation from the exact release commit; AELEV's encyclopedia pins source snapshots that may predate this checkout and is neither a substitute for local release documentation nor a build/runtime input.
+Вся документация ведётся на русском языке. Английский используется для точных имён продуктов, идентификаторов, команд и технических терминов, у которых нет принятого русского эквивалента.
 
-Read `README.md`, `SPEC.md`, `USER_MANUAL.md`, the accepted ADRs, `release.json`,
-the opaque contract and `provider.lock.json` before editing. This repository owns
-the Deep Screening inference implementation, prompt, OpenAI credential and
-image healthcheck. It never owns the Deep Screening queue, storage, policy,
-site collection, operator controls, UI or Kafka contracts.
+Каждый абзац Markdown, в том числе внутри списка или цитаты, занимает одну физическую строку. Сохраняйте переносы строк, необходимые для списков, таблиц, блоков кода и диаграмм.
 
-Use `apply_patch` for manual edits, update `CHANGELOG.md`, preserve the opaque
-owner/task contract and never commit secrets or runtime data. Build does not
-start containers or call OpenAI. Release only immutable digest-pinned images
-with SBOM, provenance and signature.
+Сохраняйте ручные правки пользователя дословно. Если задача затрагивает такой фрагмент, отдельно согласуйте его изменение с пользователем до редактирования.
+
+Для каждого репозитория AELEV обязательны [INDEX.md](INDEX.md), проверка перед коммитом, отдельное хранилище RMS и локальный граф Graphify. В `INDEX.md` размещайте ссылки на профильные файлы.
+
+В `README.md` описывайте назначение компонента, его возможности, состав и порядок запуска. Добавляйте схему архитектуры там, где она помогает пониманию. Эксплуатационные процедуры ведите в `USER_MANUAL.md`, историю изменений — в `CHANGELOG.md`, результаты проверок выпусков — в `docs/releases.md`.
+
+Описывайте провайдера и его интерфейс нейтрально. Конкретные поставщик, модель и адрес вычислительного API задаются профилем исполнения выпуска в `provider.lock.json`.
+
+Нормативные и эксплуатационные документы репозитория входят в каждый выпуск. Используйте документы из того же коммита или тега, что и выпуск. Энциклопедия AELEV служит для чтения и навигации. Версию зеркала определяют коммит исходников и хеш SHA-256, указанные в карточке и манифесте. Новые изменения появляются в энциклопедии после обновления снимка. Сборка и работа компонента независимы от энциклопедии.
+
+Перед правками прочитайте `README.md`, `SPEC.md`, `USER_MANUAL.md`, принятые ADR, `release.json`, непрозрачный контракт и `provider.lock.json`. Этот репозиторий отвечает за реализацию вычислений Deep Screening, инструкции модели, ключ доступа к вычислительному API и проверку работоспособности образа. Очередь, хранилище, политику, сбор исследовательских материалов, управление оператором, интерфейс и контракты Kafka ведут их владельцы за пределами этого репозитория.
+
+Вносите ручные правки через `apply_patch` и обновляйте `CHANGELOG.md`. Сохраняйте непрозрачный контракт владельца и задачи. Секреты и рабочие данные храните вне Git. Сборка проходит без запуска контейнеров и обращений к вычислительному API. Выпускайте только неизменяемые образы, закреплённые по хешу и сопровождаемые ведомостью компонентов (SBOM), подтверждением происхождения и подписью.
+
+## Проверка перед коммитом
+
+Установите `graphify` и `rms-memory` и откройте терминал в корне `AELEVDeepScreeningProvider`. Проверьте регистрацию командой `rms-memory projects locate --project AELEVDeepScreeningProvider`. Если хранилище ещё не зарегистрировано, выполните `rms-memory init`, затем `rms-memory config --code-index-mode off`. Заметки в хранилище добавляются через `rms_write`.
+
+Включите проверку для этого клона.
+
+```sh
+git config --local core.hooksPath .githooks
+```
+
+Обработчик `pre-commit` обновляет структурный граф рабочей копии в исключённом из Git каталоге `graphify-out/` и синхронизирует хранилище `AELEVDeepScreeningProvider`. Изменения Markdown, Mermaid и reStructuredText отмечаются для смыслового обновления командой `/graphify --update`. Ошибка Graphify или RMS останавливает коммит.

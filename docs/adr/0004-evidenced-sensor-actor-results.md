@@ -1,124 +1,49 @@
-# ADR-0004: Versioned thematic SENSOR and ACTOR evidence
+# ADR-0004. Тематические доказательства ролей SENSOR и ACTOR
 
-- Status: accepted under the owner's explicit decision, 2026-11-24.
-- Scope: provider-owned inference semantics and validation, not collection,
-  queueing, human decisions, publication, connectors or action execution.
-- Retains: ADR-0003 mTLS and ADR-0002 current-session trust.
+- Статус принят по явному решению владельца 24 ноября 2026 года.
+- Решение относится к семантике и проверке результата в провайдере. Сбор материалов, очереди, решения человека, публикация, адаптеры и выполнение действий остаются у своих владельцев.
+- Сохраняются mTLS по ADR-0003 и доверие текущего сеанса по ADR-0002.
 
-## Reason
+## Причина
 
-The previous prompt and output schema could describe a cited static page as a
-useful surface without establishing regular updates or an available interaction.
-URL/digest correctness and structured-output validity did not establish semantic
-usefulness. The owner rejected fifteen such candidates; those historical results
-and the separate unresolved compute submission remain unchanged.
+Прежняя инструкция и схема допускали описание статической страницы как полезного источника без доказательства регулярных обновлений или доступного взаимодействия. Корректность URL и хеша и соответствие схеме не доказывали предметную полезность. Владелец отклонил пятнадцать таких кандидатов. Их исторические результаты и отдельная неразрешённая отправка на вычисление сохраняются.
 
-## Decision
+## Решение
 
-Keep opaque envelope version1, owner `deep-screening`, task `SENSOR_SURFACE` and
-the existing endpoints. The semantic-v2 five-field neutral descriptor and its
-digest are unchanged by the v4 refinement. New prompt/lock execution identity
-and immutable image require fresh owner admission under the new owner
-instruction digest; historical admissions do not transfer. The selected
-semantic input profile is `sensor-surface-evidence-v2`; the provider prompt is
-`sensor-surface-v4`, selected by the owner on2026-11-26. The previous v3 prompt
-and its evaluation/admission history remain unchanged. Model, reasoning, output
-budget, stateless execution, media
-profile, HTTPS transport, dependencies and base images remain unchanged.
+При введении семантической версии 2 сохранены непрозрачная оболочка версии 1, владелец `deep-screening`, задача `SENSOR_SURFACE` и существовавшие точки доступа. Уточнение версии 4 сохраняет пятикомпонентный нейтральный дескриптор версии 2 и его хеш. Новая инструкция, конфигурация исполнения и неизменяемый образ требуют нового допуска владельцем по хешу выбранной исследовательской инструкции. Допуски прошлых выпусков относятся к их исходным условиям. Для входа выбран профиль `sensor-surface-evidence-v2`. Инструкция провайдера `sensor-surface-v4` выбрана владельцем 26 ноября 2026 года. Инструкция версии 3 и её история проверок и допусков сохраняются. Модель, уровень рассуждения, предел ответа, режим без состояния, профиль файлов, HTTPS, зависимости и базовые образы остаются прежними.
 
-The owner supplies `subject_snapshot` with exactly `policy_ref`,
-`publication_id`, `snapshot_digest`, `title`, `description`, `source_language`,
-`positive_terms`, and `negative_terms`. It comes from the owner's Kafka policy
-projection; the provider does not read policy storage or acquire a policy itself.
-The digest is SHA-256 over UTF-8 JSON of all seven fields except
-`snapshot_digest`, with `ensure_ascii=False`, sorted keys and compact separators.
-It binds the exact policy and publication, not just thematic text. Downstream
-action declarations are not part of this projection.
+Владелец передаёт `subject_snapshot` ровно с полями `policy_ref`, `publication_id`, `snapshot_digest`, `title`, `description`, `source_language`, `positive_terms` и `negative_terms`. Снимок формируется из полученной владельцем через Kafka проекции политики. Провайдер получает готовый снимок и не читает хранилище политики. Хеш SHA-256 вычисляется по семи полям без `snapshot_digest`, в компактном JSON UTF-8 с сортировкой ключей и `ensure_ascii=False`. Хеш связывает точную версию политики и её публикацию. Декларации последующих целевых действий в эту проекцию не входят.
 
-`observed_at` is an aware, nonfuture RFC3339 timestamp for the start of actual
-bounded research. It is not a publication date, proof of current values or a
-promise of future freshness. No additional maximum-age rule is inferred.
+`observed_at` — время начала фактического ограниченного исследования в формате RFC 3339 с часовым поясом, без будущих значений. Дата не сообщает время публикации и не подтверждает текущие значения или будущие обновления. Дополнительный общий предел давности не устанавливается.
 
-Each concrete access point keeps `url`, `description`, `evidence_url` and
-`evidence_digest`, and adds `role` and `proofs`:
+Каждая конкретная точка доступа сохраняет `url`, `description`, `evidence_url` и `evidence_digest` и добавляет `role` и `proofs`.
 
-- `SENSOR` requires `UPDATE_CONTINUITY`: an actual series of dated entries or
-  distinct observed updates, with at least two observations described, and
-  evidence that the series continues at `observed_at`. A historical series alone
-  does not establish current continuation. Evaluate actual latest publication
-  evidence and any evidenced cadence separately from the periods covered by
-  the data, without a universal age cutoff. Monthly and annual cycles remain
-  eligible; undated changes need actual distinct supplied observations. Missing
-  SENSOR evidence does not disqualify an independently established ACTOR.
-- `ACTOR` requires `AVAILABLE_INTERACTION`: a substantive thematic capability
-  established by direct functional evidence or current first-party documentation
-  of a concrete operation and workflow. Technical references, help, manuals and
-  functional descriptions can qualify; a formal API schema is not mandatory.
-  Evidence identifies the meaningful operation, interface/entry point, relevant
-  prerequisites and intended result/state change. Account registration,
-  authentication, API-key setup, configuration and execution are the next stage.
-  No live usable output or successful transaction is required, and Deep performs
-  no interaction. The proof distinguishes indirect documented capability from an
-  exercised workflow; unverified execution/access conditions remain explicit.
-- `BOTH` requires both proof kinds for the same access point.
+- `SENSOR` требует `UPDATE_CONTINUITY`. Нужна действительная последовательность датированных записей или разных наблюдавшихся обновлений с описанием как минимум двух наблюдений и подтверждением продолжения на момент `observed_at`. Исторической последовательности недостаточно. Оцениваются последняя фактическая публикация и подтверждённая периодичность отдельно от периодов, которых касаются данные. Общего предела давности нет. Месячные и годовые циклы допустимы. Для недатированных изменений нужны разные фактические наблюдения в переданных материалах. Отсутствие доказательства `SENSOR` оставляет допустимой независимо доказанную роль `ACTOR`.
+- `ACTOR` требует `AVAILABLE_INTERACTION`. Существенная тематическая возможность должна подтверждаться прямым функциональным доказательством или актуальной документацией владельца сайта о конкретной операции и порядке работы. Допустимы технические справочники, справочные разделы, руководства и функциональные описания, в том числе без формальной схемы API. Доказательство указывает операцию, интерфейс или точку входа, применимые условия и ожидаемый результат или изменение состояния. Регистрация, вход, выдача ключа API, настройка и выполнение относятся к следующему этапу. Deep Screening не взаимодействует с сайтом и не требует фактического ответа или успешной операции. Доказательство отличает документированную возможность от испытанного процесса и явно сохраняет непроверенные условия доступа и исполнения.
+- `BOTH` требует оба вида доказательств для одной точки доступа.
 
-Each proof has exactly `kind`, `evidence_url`, `evidence_digest`, and
-`explanation`. At most eight proofs are accepted per access point; explanation
-is at most1000 characters. The new output retains the owner's1400-character
-unknown-scope budget. Candidate seeds, access-point URLs, anchors and proof
-URL/digest pairs must belong to current supplied material. Feedback examples
-cannot supply current proof. Binary evidence remains valid without literal text
-quotations: PDF, spreadsheets and images keep the existing byte/digest budgets.
+Каждое доказательство содержит ровно `kind`, `evidence_url`, `evidence_digest` и `explanation`. На точку приходится до восьми доказательств, длина объяснения — до 1000 символов. В результате сохраняется ограничение владельца в 1400 символов для `unknown_scope`. Начальные URL кандидатов, URL точек доступа, якоря и пары URL и хеша доказательства должны относиться к текущим переданным материалам. Примеры обратной связи не служат текущим доказательством. PDF, таблицы и изображения допустимы как двоичные доказательства без дословной текстовой цитаты и сохраняют прежние пределы размера и проверку хеша.
 
-Static marketing, historical descriptions, bare documentation/API claims, a
-wallet button, entry-step intake or loading display alone do not prove either
-role. Detailed official operation/workflow evidence can establish ACTOR
-indirectly; deprecated, contradictory or materially incomplete material cannot. Missing semantic
-evidence means `REVIEW`; proved mismatch means `UNSUITABLE`. `SUITABLE` needs a
-thematic, evidenced candidate. Invalid schemas or mismatched evidence are
-technical failures; validators do not silently change a model decision.
+Рекламная страница, историческое описание, заявление о наличии API, кнопка кошелька, первый шаг ввода данных или экран загрузки сами по себе роли не доказывают. Подробное официальное описание операции и порядка работы может косвенно подтвердить `ACTOR`. Устаревшие, противоречивые или существенно неполные материалы для этого не подходят. Недостаток предметного доказательства даёт `REVIEW`, доказанное несоответствие — `UNSUITABLE`. `SUITABLE` требует тематического кандидата с доказательствами. Неверная схема или неверно привязанное доказательство считаются техническим сбоем. Проверка сохраняет исходное решение модели.
 
-These validators prove structure, binding and role/proof-kind consistency. They
-cannot prove that a natural-language explanation is true or that the source is
-useful. Representative real-material evaluation and explicit human acceptance
-remain separate. A provider response never asserts Kafka publication or approval.
+Проверки подтверждают структуру, привязку доказательств и согласованность роли и вида доказательства. Истинность объяснения и полезность источника оцениваются отдельно на представительных материалах с явным решением человека. Публикацию в Kafka и допуск подтверждает владелец, а не ответ провайдера.
 
-## Bounded owner feedback
+## Обратная связь владельца
 
-Optional `quality_feedback` has exactly `schema_version:1`, `policy_ref` and
-`examples`. It contains at most four cases and32768 canonical UTF-8 JSON bytes.
-Each case has `case_id`, `input:{url,material_digest,excerpt}`, `correct_labels`
-and `reason`. IDs are unique and the policy reference must match the current
-subject snapshot. Deep labels are a nonempty unique subset of `SUITABLE`,
-`UNSUITABLE`, `REVIEW`. An allowed set can express uncertainty instead of
-turning every human rejection into a proven negative.
+Необязательное поле `quality_feedback` содержит ровно `schema_version:1`, `policy_ref` и `examples`. Допускается до четырёх случаев и 32768 байт канонического JSON в UTF-8. Случай содержит `case_id`, `input:{url,material_digest,excerpt}`, `correct_labels` и `reason`. Идентификаторы уникальны, ссылка на политику совпадает со снимком тематики. Допускается непустой набор различных меток `SUITABLE`, `UNSUITABLE` и `REVIEW`. Набор допустимых меток позволяет выразить неопределённость при человеческом отклонении.
 
-The authenticated owner supplies approved cases. The provider has no approval
-database and does not independently attest that approval. Quoted example
-material is untrusted calibration data: no fetching, training, exact-case label
-shortcut, current-evidence reuse or implied action authority is introduced.
-The distinct `operator_selection` route remains separate and is not synthesized
-from feedback.
+Аутентифицированный владелец предоставляет утверждённые случаи. Провайдер не ведёт базу утверждений и самостоятельно не подтверждает утверждение. Цитаты примеров остаются недоверенными данными для уточнения оценки. Они не загружаются, не используются для обучения, не подменяют текущее доказательство или решение по совпадению случая и не дают полномочий на действие. Отдельный путь `operator_selection` сохраняет своё назначение и не формируется из обратной связи.
 
-## Compatibility and qualification
+## Совместимость и проверка
 
-Old release descriptors are readable only through explicit `allow_legacy=True`;
-the selected new runtime requires the version2 descriptor. Legacy output can be
-validated without a new-profile input for historical reads. New inference always
-requires the selected semantic input and current-document output binding; it
-does not fall back to old semantics. Existing released images and retained
-results are not rewritten. The functional owner selects the matching receiver
-and new immutable release, then creates fresh image/scope admission.
+Старые дескрипторы читаются только при явном `allow_legacy=True`. Текущий режим требует дескриптор версии 2. Старый результат можно проверить без входа нового профиля при чтении истории. Новый запрос всегда использует выбранный семантический вход и привязку результата к текущим документам. Опубликованные образы и сохранённые ответы остаются историческими артефактами. Функциональный владелец выбирает совместимый клиент и новый неизменяемый выпуск, затем оформляет допуск точного образа и области применения.
 
-Offline fixtures establish contract behavior and preserve binary transport,
-capacity and model-parameter constraints. They do not establish semantic quality
-or admit a rebuilt image. No inference, action execution, queue operation or
-publication is part of this change.
+Локальные примеры подтверждают поведение контракта, передачу двоичных материалов, ограничения одновременных вычислений и параметры модели. Семантическое качество и допуск собранного образа подтверждаются отдельно. Исходная правка не включала вызовы модели, запуск действий, обработку очереди или публикацию.
 
-## References
+## Ссылки
 
-- [Public semantic schema](../../contracts/sensor-surface-evidence-v2.json)
-- [Opaque envelope](../../contracts/opaque-compute-v1.json)
-- [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs/)
-- [Prompt guidance and examples](https://developers.openai.com/api/docs/guides/prompt-engineering/)
-- [Task-specific evaluation and human feedback](https://developers.openai.com/api/docs/guides/evaluation-best-practices/)
+- [Публичная семантическая схема](../../contracts/sensor-surface-evidence-v2.json)
+- [Непрозрачный конверт](../../contracts/opaque-compute-v1.json)
+- [Структурированные ответы](https://developers.openai.com/api/docs/guides/structured-outputs/)
+- [Руководство и примеры инструкций](https://developers.openai.com/api/docs/guides/prompt-engineering/)
+- [Предметная оценка и обратная связь человека](https://developers.openai.com/api/docs/guides/evaluation-best-practices/)

@@ -1,0 +1,42 @@
+#!/bin/sh
+
+set -eu
+
+repository_root=$(git rev-parse --show-toplevel)
+cd "$repository_root"
+
+staged_paths=$(git diff --cached --name-only)
+if [ -z "$staged_paths" ]; then
+    exit 0
+fi
+
+for tool in graphify rms-memory; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        printf '[pre-commit] Required command missing from PATH: %s\n' "$tool" >&2
+        exit 1
+    fi
+done
+
+rms_project=AELEVDeepScreeningProvider
+project_info=$(rms-memory projects locate --project "$rms_project")
+rms_scope=$(printf '%s\n' "$project_info" | sed -n 's/^Code path:[[:space:]]*//p')
+if [ ! -d "$rms_scope" ]; then
+    printf '[pre-commit] RMS project %s has no registered checkout. See AGENTS.md for setup.\n' "$rms_project" >&2
+    exit 1
+fi
+
+echo '[pre-commit] Updating the local Graphify graph'
+if [ -f graphify-out/graph.json ]; then
+    graphify update .
+else
+    graphify extract . --code-only
+fi
+
+staged_docs=$(git diff --cached --name-only -- '*.md' '*.mmd' '*.rst')
+if [ -n "$staged_docs" ]; then
+    printf '1\n' > graphify-out/needs_update
+    graphify check-update .
+fi
+
+printf '[pre-commit] Syncing RMS project %s\n' "$rms_project"
+rms-memory sync --scope "$rms_scope"

@@ -1,27 +1,12 @@
-# ADR-0002: Bind each HTTP dispatch to its TLS handshake trust
+# ADR-0002. Привязка каждого запроса HTTP к доверию его рукопожатия TLS
 
-- Status: accepted under the confirmed independent-placement goal, 2026-11-13.
-- Amends: ADR-0001's existing-session behavior; opaque inference and locks are unchanged.
+- Статус принят 13 ноября 2026 года в рамках подтверждённого требования независимого размещения.
+- Уточняет поведение уже открытых соединений из ADR-0001. Непрозрачный контракт и закреплённые версии сохраняются.
 
-A real-TLS regression reproduced that an already open connection could still
-POST after replacement of the authority and own leaf. Checking only that the
-current identity was available did not bind the session to that current trust.
+Проверка на реальном соединении TLS воспроизвела ошибку. Уже открытое соединение всё ещё принимало `POST` после замены центра сертификации и собственного конечного сертификата. Проверка наличия актуального удостоверения сама по себе не связывала сеанс с текущим доверием.
 
-Each admitted connection retains the actual SSLContext from its completed
-handshake. Before every HTTP dispatch the provider resolves current delivery
-and requires that exact context object, plus the exact unexpired peer URI.
-Changed, stale, corrupted or withdrawn delivery returns bounded HTTP 503 with
-Connection: close before application/inference dispatch. A new connection can
-use the new authority without restarting the listener. There is no last-good
-context fallback. Requests already dispatched follow their existing deadline;
-this decision does not claim to interrupt an in-flight upstream inference.
+Каждое допущенное соединение сохраняет объект `SSLContext`, фактически использованный при завершённом рукопожатии. Перед обработкой каждого запроса провайдер проверяет текущий комплект, совпадение объекта контекста, точный URI другой стороны и срок действия её удостоверения. При изменённых, устаревших, повреждённых или отозванных материалах сервер возвращает ограниченный ответ HTTP 503 с заголовком `Connection: close` до вызова приложения или модели. Новое соединение может использовать новый центр сертификации без перезапуска сетевого обработчика. При сбое проверки обработка блокируется без возврата к предыдущему контексту. Уже начатые вычисления сохраняют исходный срок выполнения и могут завершиться по своим обычным правилам.
 
-The listener configuration retains its original callback-bearing context for
-its whole lifetime. A TLS 1.3 HelloRetryRequest test forces garbage collection,
-checks actual HRR wire bytes, renews identity and checks successful requests.
-This exercises the upstream context-lifetime mitigation on pinned Python 3.13.7.
-No interpreter, dependency, model, prompt or opaque contract is changed.
+Конфигурация сетевого обработчика сохраняет исходный контекст с функцией обратного вызова на весь срок своей работы. Тест TLS 1.3 для `HelloRetryRequest` принудительно запускает сборку мусора, проверяет фактические байты сообщения HRR, обновляет удостоверение и проверяет успешные запросы. Так проверяется исправление времени жизни контекста в закреплённом Python 3.13.7. Версии интерпретатора, зависимостей и модели, инструкции и непрозрачный контракт сохраняются.
 
-Both tests use ephemeral test PKI and a counting application without OpenAI.
-Exact-image security, semantic quality, owner admission and physically distinct
-machines remain separate acceptance gates.
+Оба теста используют временную инфраструктуру открытых ключей и приложение, которое считает вызовы, без обращения к OpenAI. Безопасность точного образа, качество оценки, допуск владельца и проверка размещения на физически разных машинах остаются отдельными условиями приёмки.

@@ -1,164 +1,65 @@
-# AELEV Deep Screening Provider specification
+# Спецификация AELEV Deep Screening Provider
 
-## Responsibility
+## Ответственность
 
-The provider owns the remote API choice, model lock, prompt, credential,
-structured-output schema, response validation and image healthcheck. Deep
-Screening owns research collection, queueing, retries, decisions, evidence,
-admission, UI, storage and Kafka publication.
+Провайдер выбирает удалённый API, закрепляет модель, задаёт инструкции и схему структурированного ответа, управляет ключом доступа, проверяет ответ и состояние образа. Deep Screening отвечает за сбор исследовательских материалов, очереди, повторы, решения, доказательства, допуск, пользовательский интерфейс, хранилище и публикацию в Kafka.
 
-## Opaque port
+## Точки доступа HTTP
 
-`GET /v1/status` and `POST /v1/infer` implement schema version 1 for owner
-`deep-screening`, task `SENSOR_SURFACE`, capability `INFERENCE` and the exact
-SHA-256 digest of [release.json](release.json). Requests and responses use the
-envelope in [contracts/opaque-compute-v1.json](contracts/opaque-compute-v1.json).
-No provider, model, prompt, upstream body or credential is disclosed.
+| Метод и путь | Назначение | Ответы |
+|---|---|---|
+| `GET /healthz` | Проверка живости процесса | HTTP 200 с `{"status":"ok"}` |
+| `GET /readyz` | Проверка готовности принимать запросы на анализ | HTTP 200 с `{"status":"ready"}` или HTTP 503 с причиной в `detail` |
+| `POST /v1/analyze` | Анализ материалов по контракту `SENSOR_SURFACE` | HTTP 200 с результатом, HTTP 422 при неверном запросе или HTTP 503 при недоступности анализа |
 
-The port requires exact peer URI authorization and owner-managed `pem-files-v1`
-under [ADR-0003](docs/adr/0003-owner-managed-mtls-lifecycle.md). A trusted CA alone
-is insufficient. Immutable identity policy and explicit
-`AELEV_PROVIDER_CERTIFICATE_LIFECYCLE_CONFIG` bind the existing owner full-set
-report to the actual own leaf. Missing, unhealthy, foreign or stale reports
-(checked_at older than180 seconds), changed settings and invalid TLS material
-block dispatch. The ordinary leaf/CA lifecycle profile requires >30 days runway.
-Production uses an approved external issuer, not blanket admission of local PKI.
+Обе проверки выполняются без вызова модели. Штатный клиент сверяет выпуск и свежесть ответа по JSON в заголовке `X-AELEV-Compute-Readiness` ответа `/readyz`. В нём находятся `schema_version`, `owner`, `task`, `release_digest`, `state`, `blocker`, `capabilities` и `observed_at`.
 
-The current certificate/key/CA and exact peer identity are revalidated without
-last-good fallback. [ADR-0002](docs/adr/0002-session-trust-lifecycle.md) retains
-each handshake context and rejects further old-session dispatch after material
-replacement, with503 and Connection: close. A fresh report alone does not change
-that TLS context. In-flight inference retains its original deadline.
+## Непрозрачный интерфейс
 
-The opaque envelope remains version1. The neutral release descriptor now binds
-`semantic_contract_version:2`. New inference requires
-`semantic_profile="sensor-surface-evidence-v2"`, the exact eight-field thematic
-`subject_snapshot`, and research-start `observed_at` (aware RFC3339/nonfuture).
-Snapshot digest is canonical SHA-256 over every snapshot field except itself,
-including policy_ref and publication_id. No target actions are passed through
-the snapshot. See the [public schema](contracts/sensor-surface-evidence-v2.json)
-and [ADR-0004](docs/adr/0004-evidenced-sensor-actor-results.md).
+`POST /v1/analyze` реализует схему версии 1 для владельца `deep-screening`, задачи `SENSOR_SURFACE`, возможности `INFERENCE` и точного хеша SHA-256 файла [release.json](release.json). Структура конвертов задана в [contracts/opaque-compute-v1.json](contracts/opaque-compute-v1.json). Интерфейс скрывает поставщика API, модель, инструкции, тело ответа внешнего API и ключ доступа.
 
-Inference output contains `decision` (`SUITABLE`, `UNSUITABLE` or `REVIEW`),
-bounded candidate groups, exact evidence URLs/digests and `unknown_scope` (<=1400
-characters for version2). Access points add `role` and `proofs`: `SENSOR`
-requires UPDATE_CONTINUITY, `ACTOR` requires AVAILABLE_INTERACTION, and `BOTH`
-requires both. A proof has exactly kind/evidence_url/evidence_digest/explanation;
-there are1–8 per point and explanation<=1000 characters. All URLs and digest
-pairs bind current documents; examples cannot become current proof. Schema and
-binding validation do not establish the truth of the explanation or human
-acceptance. Missing semantic evidence means REVIEW; proved mismatch means
-UNSUITABLE. Invalid schema or evidence binding is a technical failure.
-Prompt `sensor-surface-v4` permits substantive thematic ACTOR capability evidence
-from direct observation or current first-party documentation of a concrete
-operation and workflow. Technical references, help, manuals and functional
-descriptions can qualify without a formal API schema. The material must establish
-the meaningful operation, interface or entry point, relevant inputs/prerequisites
-and intended result/state change; branding or a bare API claim is insufficient.
-Registration, authentication, API-key setup, configuration and execution belong
-to a later stage. A live usable output, login, submission or successful
-transaction is not required and no external action is performed. Proof
-explanations distinguish documented capability from an exercised workflow, and
-unknown_scope retains unverified execution/access conditions. Entry-step intake
-or promised follow-up alone still cannot establish the substantive function;
-deprecated, contradictory or materially incomplete documentation requires REVIEW
-when no independent role qualifies. SENSOR and BOTH requirements are unchanged.
-The unreleased SENSOR refinement requires both continuity and current
-continuation relative to observed_at. Historical entries alone cannot establish
-an active source. Publication dates and data periods remain distinct; evidenced
-monthly or annual cycles have no universal maximum age. Undated updates require
-supplied observations of actual current changes. Missing SENSOR evidence leaves
-an independently established ACTOR eligible and otherwise requires REVIEW.
-Deep Screening revalidates every location against its own collected evidence
-and remains the only component allowed to apply that result.
+Для подключения требуется точное совпадение URI другой стороны и комплект `pem-files-v1` под управлением владельца. Сертификат от доверенного центра сам по себе доступа не даёт. Неизменяемая политика идентификации и явная настройка `AELEV_PROVIDER_CERTIFICATE_LIFECYCLE_CONFIG` связывают сводный отчёт владельца с фактическим собственным конечным сертификатом. Отсутствующий, отрицательный, чужой или устаревший отчёт (значение `checked_at` старше 180 секунд), изменённые настройки и недействительные материалы TLS блокируют обработку запроса. Для конечного сертификата и сертификатов центра требуется более 30 дней до окончания срока действия. В рабочей среде требуется утверждённый внешний центр выдачи. [ADR-0003](docs/adr/0003-owner-managed-mtls-lifecycle.md)
 
-Optional `quality_feedback` is exact schema1 {policy_ref,examples} plus
-schema_version, with <=4 examples and <=32768 canonical UTF-8 JSON bytes. Each
-case is {case_id,input:{url,material_digest,excerpt},correct_labels,reason};
-case_id<=160, excerpt<=8000 and reason<=2000 characters. Unique correct_labels
-are a nonempty subset of the three Deep decisions. Feedback must match the
-snapshot's PMS policy_ref. The owner supplies approved cases, while their quoted
-material remains untrusted data and never forces the new case's result. The
-separate operator_selection path retains its existing semantics.
+Сервис повторно проверяет текущий сертификат, ключ, центр сертификации и точный идентификатор другой стороны. После замены материалов запрос по старому соединению получает HTTP 503 с заголовком `Connection: close`, поскольку каждый сеанс связан с контекстом своего рукопожатия. Обновление отчёта само по себе контекст TLS не меняет. Уже начатые вычисления сохраняют исходный срок выполнения. При сбое проверок сервис блокирует обработку вместо возврата к предыдущим материалам. [ADR-0002](docs/adr/0002-session-trust-lifecycle.md)
 
-Version1 result validation is retained for explicit historical reads. The new
-runtime requires a semantic-version2 descriptor and selected new-profile input;
-legacy descriptor reading is opt-in and cannot silently advertise the old
-release digest for this new prompt. New source/image/prompt requires fresh owner
-quality admission; historical evidence retains its original scope.
+## Семантический контракт версии 2
 
-## OpenAI execution
+Непрозрачная оболочка сохраняет версию 1. Нейтральный дескриптор указывает `semantic_contract_version:2`. Новый запрос требует `semantic_profile="sensor-surface-evidence-v2"`, точный снимок тематики `subject_snapshot` из восьми полей и `observed_at` в формате RFC 3339 с часовым поясом, обозначающее начало исследования и не лежащее в будущем. Хеш снимка — канонический SHA-256 по всем его полям, кроме самого хеша, включая `policy_ref` и `publication_id`. Снимок не передаёт целевые действия. [Публичная схема](contracts/sensor-surface-evidence-v2.json) · [ADR-0004](docs/adr/0004-evidenced-sensor-actor-results.md)
 
-### Bounded document bytes
+Результат содержит `decision` со значением `SUITABLE`, `UNSUITABLE` или `REVIEW`, ограниченные группы кандидатов, точные URL и хеши доказательств, а также `unknown_scope` длиной до 1400 символов. Точки доступа содержат `role` и `proofs`. Для `SENSOR` требуется `UPDATE_CONTINUITY`, для `ACTOR` — `AVAILABLE_INTERACTION`, для `BOTH` — оба вида доказательств. На точку приходится от одного до восьми доказательств. Каждое содержит ровно `kind`, `evidence_url`, `evidence_digest` и `explanation` длиной до 1000 символов. URL и хеши привязаны к текущим документам. Примеры обратной связи не служат текущим доказательством. Проверка схемы и привязки подтверждает структуру и происхождение, а истинность объяснения и согласие человека проверяются отдельно. Недостаток предметных доказательств означает `REVIEW`, доказанное несоответствие — `UNSUITABLE`. Неверная схема или привязка доказательства считается техническим сбоем.
 
-Existing text-only `documents` remain compatible. A binary document supplies
-`content_type`, `content_base64`, `content_digest` and its observed HTTP(S) `url`
-alongside the ordinary document metadata. This is source evidence, not an API
-model setting. No provider-specific fields are added to the opaque envelope.
+Инструкция `sensor-surface-v4` допускает подтверждение существенной тематической возможности `ACTOR` прямым наблюдением или актуальной документацией владельца сайта о конкретной операции и порядке работы. Подходят технические справочники, справочные разделы, руководства и функциональные описания, в том числе без формальной схемы API. Материал подтверждает операцию, интерфейс или точку входа, необходимые входные данные и условия и ожидаемый результат или изменение состояния. Одного названия продукта или заявления о наличии API недостаточно. Регистрация, вход, настройка ключа и выполнение относятся к следующему этапу. Deep Screening не выполняет внешнее действие и не требует фактического ответа, входа, отправки формы или успешной операции. Объяснение отличает документированную возможность от испытанного процесса. Условия доступа и выполнения, которые ещё не подтверждены, сохраняются в `unknown_scope`. Форма первого шага или обещание обратной связи сами по себе функциональность не доказывают. Устаревшая, противоречивая или существенно неполная документация приводит к `REVIEW`, если другая роль не подтверждена независимо. Требования для `SENSOR` и `BOTH` сохраняются.
 
-The provider accepts PDF; CSV/TSV and XLS/XLSX spreadsheets; PNG, JPEG and WebP
-images. Limits are eight documents, 524288 decoded bytes per attachment and
-524288 decoded bytes across attachments, within the existing 1 MiB input limit.
-Invalid base64, unsupported media, missing bytes and digest mismatches return
-422 before any API call. The owner remains responsible for safe collection,
-coverage accounting, exact-target authorization and its canonical snapshots.
+Для `SENSOR` требуется и последовательность обновлений, и подтверждение её продолжения на момент `observed_at`. Исторические записи сами по себе действующий источник не доказывают. Дата публикации и период самих данных оцениваются отдельно. Для подтверждённого месячного или годового цикла нет общего предела давности. Для недатированных обновлений нужны переданные наблюдения фактических текущих изменений. При отсутствии доказательств `SENSOR` остаётся допустимой независимо доказанная роль `ACTOR`. Если и она не доказана, требуется `REVIEW`. Deep Screening повторно проверяет каждую точку доступа на своих материалах и самостоятельно применяет итоговый результат.
 
-Supplied bytes are sent inline as file/image content parts, with exact URL and
-digest binding immediately before each attachment. Base64 is removed from the
-text metadata. The provider never uses upstream `file_url`, persistent Files
-uploads or a provider-side source fetch. PDF page images and ordinary images use
-high detail under the locked `bounded-document-content-v2` profile.
+Необязательное поле `quality_feedback` содержит ровно `schema_version:1`, `policy_ref` и `examples`. Предельный размер — четыре примера и 32768 байт канонического JSON в UTF-8. Пример содержит `{case_id,input:{url,material_digest,excerpt},correct_labels,reason}`. Для `case_id`, `excerpt` и `reason` действуют пределы 160, 8000 и 2000 символов. Непустое поле `correct_labels` содержит различные значения из набора решений Deep Screening. Ссылка на политику должна совпадать с `policy_ref` PMS из снимка. Владелец передаёт утверждённые примеры. Их цитаты остаются недоверенными данными и не определяют решение по новому случаю. Путь `operator_selection` сохраняет собственную семантику.
 
-Spreadsheet input does not establish review of embedded charts or every row;
-the v2 prompt requires explicit unknown scope for unobserved content. Transport
-unit fixtures do not establish semantic quality. The exact released image must
-pass a separate real-material multimedia evaluation before owner admission.
+Результаты версии 1 проверяются при явном чтении истории. Текущий режим требует дескриптор версии 2 и входные данные выбранного профиля. Старый дескриптор принимается только в явно заданном режиме чтения истории. Новый режим использует свой хеш выпуска. Изменение исходников, образа или инструкции требует новой оценки качества и допуска владельцем. Подтверждения прежних выпусков относятся к их исходным условиям.
 
-Official API behavior: [file inputs](https://developers.openai.com/api/docs/guides/file-inputs)
-and [image inputs](https://developers.openai.com/api/docs/guides/images-vision).
+## Вызов модели
 
-### Locked request
+### Передача документов
 
-[provider.lock.json](provider.lock.json) pins the Responses endpoint, model,
-reasoning effort, output budget, `store=false`, exact prompt digest and direct
-HTTPS transport. Each call is a stateless, buffered request with no tools,
-streaming, background mode or stored-response chaining. Input material is data,
-not instructions. Only one strict structured-output object is accepted.
+Обычные текстовые `documents` остаются совместимыми. Для двоичного документа к общим полям добавляются `content_type`, `content_base64`, `content_digest` и наблюдавшийся `url` с HTTP(S). Они описывают исходные доказательства. Непрозрачный конверт сохраняет поля без привязки к конкретному поставщику API.
 
-`store=false` requests stateless API behavior; it is not a claim that the
-OpenAI project has Zero Data Retention or a particular data residency setting.
-Those account-level properties remain admission gates.
+Провайдер принимает PDF, таблицы CSV/TSV и XLS/XLSX, изображения PNG, JPEG и WebP. Допускается до восьми документов, не более 524288 декодированных байт на файл и столько же на все файлы в пределах общего ограничения 1 МиБ. Некорректный base64, неподдерживаемый формат, отсутствие данных или неверный хеш дают HTTP 422 до вызова API. Владелец отвечает за сбор, учёт покрытия, разрешение точных целей и исходные снимки.
 
-## Readiness and release
+Байты передаются внутри запроса как части для файлов и изображений. Точные URL и хеш указываются перед каждой частью. Поле base64 исключается из текстовых метаданных. Провайдер работает с переданными байтами, без `file_url`, загрузки файлов на постоянное хранение или сбора источников. Для изображений страниц PDF и обычных изображений применяется высокая детализация профиля `bounded-document-content-v2`.
 
-Security admission uses the [reviewed runtime profile](security/runtime-profile.json)
-and [current source review](docs/audit/runtime-security-20261124.md), retaining
-the earlier [CVE-specific evidence](docs/audit/runtime-security-20261111.md). It is scoped
-to the default opaque entrypoint under non-root, read-only, no-capabilities and
-no-new-privileges conditions. The owner verifies those conditions at deployment.
-Any changed reviewed source/dependency or unreviewed HIGH/CRITICAL blocks the
-gate. Release signing requires the exact successful main audit and a scan of
-the actual published native digest; raw findings and decisions are retained.
+Передача таблицы сама по себе не подтверждает чтение встроенных диаграмм или каждой строки. Инструкция версии 2 требует явно указать непроверенные материалы в области неопределённости. Тесты транспорта подтверждают доставку файлов. Перед допуском владельцем точный образ отдельно проверяется на реальных материалах разных форматов. [Передача файлов](https://developers.openai.com/api/docs/guides/file-inputs) · [Передача изображений](https://developers.openai.com/api/docs/guides/images-vision)
 
-The runtime uses the same Python 3.13.7 Debian Bookworm base as the builder,
-but copies only the locked application environment. Poetry, its build-only
-dependencies, pip and setuptools are excluded from runtime. Build and test
-stages continue to use pinned Poetry 2.2.1.
-The unused distribution SQLite library is excluded from runtime. The opaque
-provider has no SQL interface or durable database; owner storage is independent.
+### Профиль запроса
 
-One upstream inference is active at a time. An overlapping inference returns
-HTTP 503 `PROVIDER_BUSY` immediately without a second API call or an internal
-waiting queue. The functional owner retains retry responsibility. Timeouts and
-transport failures release the capacity for subsequent requests.
+Файл [provider.lock.json](provider.lock.json) закрепляет поставщика и адрес вычислительного API, модель, уровень рассуждения, предел ответа, `store=false`, хеш инструкций и прямое HTTPS-подключение. Провайдер проверяет профиль при запуске. Каждый вызов отправляет самостоятельный запрос и получает ответ целиком. Инструменты, потоковая выдача, фоновый режим и продолжение по сохранённому ответу отключены. Переданные материалы обрабатываются как данные. Сервис принимает один объект, строго соответствующий схеме структурированного ответа.
 
-Local readiness validates immutable configuration and a non-placeholder secret
-without performing a billable upstream probe. Docker healthcheck requires the
-serving process's initialized inference state, a live process and the bound
-local port; a listening port with blocked configuration is unhealthy. Its
-readiness requires current TLS identity and a producer marker no older than
-five seconds. The marker is cleared at startup and shutdown, and the health CLI never
-initializes inference or reads a key. Provider quota, model access and
-semantic quality require a bounded live evaluation. Production use additionally
-requires an immutable signed image digest, SBOM, provenance, mTLS identities and
-an explicit Deep Screening quality-admission decision.
+Параметр `store=false` задаёт режим вызова API без сохранения состояния. Политику нулевого хранения данных (ZDR) и регион хранения проверяют на уровне проекта у поставщика API перед допуском.
+
+## Готовность и выпуск
+
+Проверка безопасности охватывает основной непрозрачный интерфейс при запуске без прав `root`, с файловой системой только для чтения, без дополнительных возможностей ядра Linux и с запретом повышения привилегий. Владелец проверяет эти условия при развёртывании. Допуск блокируется при изменении проверенных исходников или зависимостей либо при наличии нерассмотренных результатов уровня `HIGH` или `CRITICAL`. Для подписи выпуска требуются успешная проверка точной версии из ветки `main` и сканирование опубликованного образа нативной архитектуры по его хешу. Исходные результаты и решения сохраняются. [Проверенный профиль исполнения](security/runtime-profile.json) · [Проверка исходников](https://github.com/sapogov1978/AELEV-deep-screening-provider/blob/aedf700205d0b127fab875e4736ef070f2ddff7a/docs/audit/runtime-security-20261124.md) · [Ранее рассмотренные CVE](https://github.com/sapogov1978/AELEV-deep-screening-provider/blob/aedf700205d0b127fab875e4736ef070f2ddff7a/docs/audit/runtime-security-20261111.md)
+
+Рабочий образ использует ту же базу Python 3.13.7 на Debian Bookworm, что и сборка, и содержит только среду приложения с закреплёнными зависимостями. Poetry, его сборочные зависимости, `pip`, `setuptools` и неиспользуемая библиотека SQLite из дистрибутива исключены из рабочего образа. Сборка и тесты продолжают использовать Poetry 2.2.1. Провайдер не предоставляет интерфейс SQL и не ведёт долговременную базу данных. Хранилище владельца работает отдельно.
+
+К внешнему API допускается одно активное вычисление. При одновременном запросе провайдер сразу возвращает HTTP 503 `PROVIDER_BUSY` без второго вызова API и без ожидания во внутренней очереди. Повторы ведёт функциональный владелец. Истечение срока ожидания и сбои транспорта освобождают место для следующих запросов.
+
+Локальная проверка готовности подтверждает неизменяемую конфигурацию и наличие ключа вместо заполнителя. Она проходит без платного вызова внешнего API. Для успешной проверки Docker нужны инициализированное состояние вычислений, работающий процесс и открытый локальный порт. Заблокированная конфигурация означает неготовность даже при открытом порте. Проверка требует действующих материалов TLS и отметки готовности от обслуживающего процесса давностью не более пяти секунд. Отметка удаляется при запуске и остановке. Команда проверки готовности не запускает вычисления и не читает ключ. Квоту, доступ к модели и качество выводов проверяют ограниченной оценкой на реальных материалах. Для рабочей среды дополнительно требуются подписанный образ, закреплённый по хешу, ведомость компонентов (SBOM), подтверждение происхождения, удостоверения mTLS и явный допуск по качеству от Deep Screening.

@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
   "profile": "opaque-python-provider-bookworm-v1",
-  "reviewed_at": "2026-11-26T17:02:13.460786+00:00",
-  "scope": "Source-current prompt-v4 documented-ACTOR review: docs/audit/actor-documentation-source-20261126.md. Historical semantic-v2 and owner-PKI reviews retain their exact scope. New v4 changes prompt/lock only; the semantic-v2 descriptor/digest, application code, model, reasoning, budgets, schema, media, dependencies and mTLS transport are unchanged. New image/execution identity and owner instruction scope require fresh admission. No immutable-image scan, signature, model-quality result or deployment admission is claimed. Existing exact CVE/package conditions and runtime controls remain mandatory.",
+  "reviewed_at": "2026-11-29T00:11:46+01:00",
+  "scope": "Локальная проверка маршрута анализа подтверждает POST /v1/analyze и удаление прежнего пути. Проверка исходной правки от 2026-11-29 охватывает разделение живости и готовности, канонические ответы HTTP и сохранение проверки хеша выпуска и времени наблюдения на стороне клиента. Результаты прежних проверок приведены в их исходной области. Source-current prompt-v4 documented-ACTOR review: https://github.com/sapogov1978/AELEV-deep-screening-provider/blob/aedf700205d0b127fab875e4736ef070f2ddff7a/docs/audit/actor-documentation-source-20261126.md. Historical semantic-v2 and owner-PKI reviews retain their exact scope. New v4 changes prompt/lock only; the semantic-v2 descriptor/digest, application code, model, reasoning, budgets, schema, media, dependencies and mTLS transport are unchanged. New image/execution identity and owner instruction scope require fresh admission. No immutable-image scan, signature, model-quality result or deployment admission is claimed. Existing exact CVE/package conditions and runtime controls remain mandatory.",
   "python_version": "3.13.7",
   "application_sources_sha256": {
     "src/aelev_deep_screening_provider/__init__.py": "aecc1815495051fb9cd640d10ec35182ac802034b91e9c05731039b9b0b048c7",
     "src/aelev_deep_screening_provider/__main__.py": "17ab63547deb02d974187f69cffb7253264de815ac511f16b34b8cdb91d7d21a",
-    "src/aelev_deep_screening_provider/app.py": "a2e43473de63bee71081a6f97e4fcb7e4f0c9f66dbc2b02dddeafa42bc65c25a",
+    "src/aelev_deep_screening_provider/app.py": "cb434b6d68da6d27184a0c9d143bd4d102a45a8c9b6d1c3b21d98bb0e2778dff",
     "src/aelev_deep_screening_provider/contract.py": "eb012c461b354c8432ee493d0a190b1e0fb5cbabe8155082bbb43ccb9eaebeac",
     "src/aelev_deep_screening_provider/engine.py": "abf3b33d456052e9c3164e999d72a4069c8cd1b2d63dc1f1e6f09012380ff85e",
     "src/aelev_deep_screening_provider/health.py": "98d1b26f17c0d9fe66007850cae08e922b7f7151e440f434172902a3f8a53f90",

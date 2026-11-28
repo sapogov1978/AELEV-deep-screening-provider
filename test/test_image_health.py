@@ -69,18 +69,24 @@ def test_placeholder_image_is_unhealthy_even_when_the_http_port_is_open() -> Non
         assert status == "unhealthy", "healthcheck did not reach a bounded failure"
         probe = (
             "import json,urllib.request,urllib.error\n"
-            "try:\n"
-            " r=urllib.request.urlopen('http://127.0.0.1:18486/healthz')\n"
-            "except urllib.error.HTTPError as error:\n"
-            " r=error\n"
-            "print(json.dumps({'status':r.status,'body':json.loads(r.read())}))"
+            "def probe(path):\n"
+            " try:\n"
+            "  response=urllib.request.urlopen('http://127.0.0.1:18486'+path)\n"
+            " except urllib.error.HTTPError as error:\n"
+            "  response=error\n"
+            " with response:\n"
+            "  return {'status':response.status,'body':json.loads(response.read())}\n"
+            "print(json.dumps({'live':probe('/healthz'),'ready':probe('/readyz')}))"
         )
         response = json.loads(
             command("docker", "exec", container, "python", "-c", probe)
         )
         assert response == {
-            "status": 503,
-            "body": {"detail": "PROVIDER_CREDENTIAL_UNREADABLE"},
+            "live": {"status": 200, "body": {"status": "ok"}},
+            "ready": {
+                "status": 503,
+                "body": {"detail": "PROVIDER_CREDENTIAL_UNREADABLE"},
+            },
         }
     finally:
         command("docker", "stop", "--time", "3", container)
