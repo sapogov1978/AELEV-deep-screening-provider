@@ -1,1 +1,1 @@
-{"capabilities":["INFERENCE"],"owner":"deep-screening","schema_version":1,"task":"SENSOR_SURFACE"}
+{"capabilities":["INFERENCE"],"owner":"deep-screening","schema_version":1,"semantic_contract_version":2,"task":"SENSOR_SURFACE"}

@@ -9,7 +9,7 @@ import json
 
 import httpx
 import pytest
-from test_provider import OUTPUT, api_response, settings
+from test_provider import MODEL_INPUT, OUTPUT, api_response, settings
 
 from aelev_deep_screening_provider.contract import RequestInvalid
 from aelev_deep_screening_provider.engine import Engine
@@ -107,7 +107,12 @@ def test_invalid_attachment_is_rejected_before_api_call(
     engine = Engine(settings(), httpx.MockTransport(unexpected))
     try:
         with pytest.raises(RequestInvalid):
-            engine.infer({"documents": [{**document("application/pdf"), **changes}]})
+            engine.infer(
+                {
+                    **MODEL_INPUT,
+                    "documents": [{**document("application/pdf"), **changes}],
+                }
+            )
     finally:
         engine.close()
 
@@ -148,11 +153,17 @@ def test_one_document_can_use_the_shared_budget_without_raising_total_capacity()
 
 def test_engine_sends_mixed_evidence_as_provider_owned_content_parts() -> None:
     payload = {
+        **MODEL_INPUT,
         "documents": [
-            {"url": "https://example.test/", "text": "Observed page"},
+            {
+                "url": "https://example.test/",
+                "text": "Observed page",
+                "content_digest": "sha256:"
+                + hashlib.sha256(b"Observed page").hexdigest(),
+            },
             document("application/pdf"),
             document("image/png"),
-        ]
+        ],
     }
 
     def respond(request: httpx.Request) -> httpx.Response:

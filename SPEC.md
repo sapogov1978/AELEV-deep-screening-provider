@@ -30,10 +30,62 @@ each handshake context and rejects further old-session dispatch after material
 replacement, with503 and Connection: close. A fresh report alone does not change
 that TLS context. In-flight inference retains its original deadline.
 
+The opaque envelope remains version1. The neutral release descriptor now binds
+`semantic_contract_version:2`. New inference requires
+`semantic_profile="sensor-surface-evidence-v2"`, the exact eight-field thematic
+`subject_snapshot`, and research-start `observed_at` (aware RFC3339/nonfuture).
+Snapshot digest is canonical SHA-256 over every snapshot field except itself,
+including policy_ref and publication_id. No target actions are passed through
+the snapshot. See the [public schema](contracts/sensor-surface-evidence-v2.json)
+and [ADR-0004](docs/adr/0004-evidenced-sensor-actor-results.md).
+
 Inference output contains `decision` (`SUITABLE`, `UNSUITABLE` or `REVIEW`),
-bounded candidate groups, exact evidence URLs/digests and `unknown_scope`.
+bounded candidate groups, exact evidence URLs/digests and `unknown_scope` (<=1400
+characters for version2). Access points add `role` and `proofs`: `SENSOR`
+requires UPDATE_CONTINUITY, `ACTOR` requires AVAILABLE_INTERACTION, and `BOTH`
+requires both. A proof has exactly kind/evidence_url/evidence_digest/explanation;
+there are1–8 per point and explanation<=1000 characters. All URLs and digest
+pairs bind current documents; examples cannot become current proof. Schema and
+binding validation do not establish the truth of the explanation or human
+acceptance. Missing semantic evidence means REVIEW; proved mismatch means
+UNSUITABLE. Invalid schema or evidence binding is a technical failure.
+Prompt `sensor-surface-v4` permits substantive thematic ACTOR capability evidence
+from direct observation or current first-party documentation of a concrete
+operation and workflow. Technical references, help, manuals and functional
+descriptions can qualify without a formal API schema. The material must establish
+the meaningful operation, interface or entry point, relevant inputs/prerequisites
+and intended result/state change; branding or a bare API claim is insufficient.
+Registration, authentication, API-key setup, configuration and execution belong
+to a later stage. A live usable output, login, submission or successful
+transaction is not required and no external action is performed. Proof
+explanations distinguish documented capability from an exercised workflow, and
+unknown_scope retains unverified execution/access conditions. Entry-step intake
+or promised follow-up alone still cannot establish the substantive function;
+deprecated, contradictory or materially incomplete documentation requires REVIEW
+when no independent role qualifies. SENSOR and BOTH requirements are unchanged.
+The unreleased SENSOR refinement requires both continuity and current
+continuation relative to observed_at. Historical entries alone cannot establish
+an active source. Publication dates and data periods remain distinct; evidenced
+monthly or annual cycles have no universal maximum age. Undated updates require
+supplied observations of actual current changes. Missing SENSOR evidence leaves
+an independently established ACTOR eligible and otherwise requires REVIEW.
 Deep Screening revalidates every location against its own collected evidence
 and remains the only component allowed to apply that result.
+
+Optional `quality_feedback` is exact schema1 {policy_ref,examples} plus
+schema_version, with <=4 examples and <=32768 canonical UTF-8 JSON bytes. Each
+case is {case_id,input:{url,material_digest,excerpt},correct_labels,reason};
+case_id<=160, excerpt<=8000 and reason<=2000 characters. Unique correct_labels
+are a nonempty subset of the three Deep decisions. Feedback must match the
+snapshot's PMS policy_ref. The owner supplies approved cases, while their quoted
+material remains untrusted data and never forces the new case's result. The
+separate operator_selection path retains its existing semantics.
+
+Version1 result validation is retained for explicit historical reads. The new
+runtime requires a semantic-version2 descriptor and selected new-profile input;
+legacy descriptor reading is opt-in and cannot silently advertise the old
+release digest for this new prompt. New source/image/prompt requires fresh owner
+quality admission; historical evidence retains its original scope.
 
 ## OpenAI execution
 

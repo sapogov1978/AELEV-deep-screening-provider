@@ -13,7 +13,7 @@ from typing import Any, cast
 
 import httpx
 
-from .contract import validate_output
+from .contract import validate_input, validate_output
 from .media import content_parts
 
 ENDPOINT = "https://api.openai.com/v1/responses"
@@ -56,6 +56,8 @@ OUTPUT_FORMAT = {
                                     "description",
                                     "evidence_url",
                                     "evidence_digest",
+                                    "role",
+                                    "proofs",
                                 ],
                                 "properties": {
                                     "url": {"type": "string", "maxLength": 4096},
@@ -68,13 +70,53 @@ OUTPUT_FORMAT = {
                                         "type": "string",
                                         "pattern": "^sha256:[0-9a-f]{64}$",
                                     },
+                                    "role": {
+                                        "type": "string",
+                                        "enum": ["SENSOR", "ACTOR", "BOTH"],
+                                    },
+                                    "proofs": {
+                                        "type": "array",
+                                        "minItems": 1,
+                                        "maxItems": 8,
+                                        "items": {
+                                            "type": "object",
+                                            "additionalProperties": False,
+                                            "required": [
+                                                "kind",
+                                                "evidence_url",
+                                                "evidence_digest",
+                                                "explanation",
+                                            ],
+                                            "properties": {
+                                                "kind": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "UPDATE_CONTINUITY",
+                                                        "AVAILABLE_INTERACTION",
+                                                    ],
+                                                },
+                                                "evidence_url": {
+                                                    "type": "string",
+                                                    "maxLength": 4096,
+                                                },
+                                                "evidence_digest": {
+                                                    "type": "string",
+                                                    "pattern": "^sha256:[0-9a-f]{64}$",
+                                                },
+                                                "explanation": {
+                                                    "type": "string",
+                                                    "maxLength": 1000,
+                                                },
+                                            },
+                                        },
+                                    },
                                 },
                             },
                         },
                     },
                 },
             },
-            "unknown_scope": {"type": "string", "maxLength": 2000},
+            "unknown_scope": {"type": "string", "maxLength": 1400},
         },
     },
 }
@@ -154,18 +196,21 @@ def read_profile(lock_path: Path, prompt_root: Path) -> Profile:
     )
 
 
-def release_digest(path: Path) -> str:
+def release_digest(path: Path, *, allow_legacy: bool = False) -> str:
     try:
         raw = path.read_bytes()
         release = _mapping(json.loads(raw))
     except (OSError, ValueError) as error:
         raise RuntimeError("PROVIDER_RELEASE_INVALID") from error
-    if release != {
+    legacy = {
         "capabilities": ["INFERENCE"],
         "owner": "deep-screening",
         "schema_version": 1,
         "task": "SENSOR_SURFACE",
-    }:
+    }
+    if release != {**legacy, "semantic_contract_version": 2} and not (
+        allow_legacy and release == legacy
+    ):
         raise RuntimeError("PROVIDER_RELEASE_INVALID")
     return "sha256:" + hashlib.sha256(raw).hexdigest()
 
@@ -241,6 +286,7 @@ class Engine:
         self._client.close()
 
     def infer(self, model_input: dict[str, Any]) -> dict[str, object]:
+        validate_input(model_input)
         payload = {
             "model": self.settings.profile.model,
             "instructions": self.settings.prompt,
@@ -304,7 +350,7 @@ class Engine:
                     texts.append(cast(str, content["text"]))
             if len(texts) != 1:
                 raise ProviderUnavailable("PROVIDER_RUNTIME_RESPONSE_INVALID")
-            return validate_output(json.loads(texts[0]))
+            return validate_output(json.loads(texts[0]), model_input)
         except (ValueError, RuntimeError) as error:
             if isinstance(error, ProviderUnavailable):
                 raise

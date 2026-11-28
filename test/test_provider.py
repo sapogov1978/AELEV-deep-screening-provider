@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -23,14 +24,34 @@ from aelev_deep_screening_provider.engine import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-DIGEST = "sha256:f979b5590a85d75741c2382b4be299ab9cdcd6c0cf3c578394b1046fdc8437b7"
+DIGEST = "sha256:1e412d19b35b485f652ac2210c496b9e8068bf06791f0c20253170e2956f71f1"
 OUTPUT: dict[str, object] = {
     "decision": "REVIEW",
     "candidates": [],
     "unknown_scope": "The bounded material is insufficient.",
 }
-MODEL_INPUT: dict[str, object] = {
+SUBJECT: dict[str, object] = {
+    "policy_ref": "sha256:" + "1" * 64,
+    "publication_id": "policy-publication-fixture",
+    "title": "Public measurements",
+    "description": "Find updated measurements and observed research interfaces.",
+    "source_language": "en",
+    "positive_terms": ["measurement"],
+    "negative_terms": ["advertisement"],
+}
+SUBJECT["snapshot_digest"] = (
+    "sha256:"
+    + hashlib.sha256(
+        json.dumps(
+            SUBJECT, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+        ).encode()
+    ).hexdigest()
+)
+MODEL_INPUT: dict[str, Any] = {
     "schema_version": 1,
+    "semantic_profile": "sensor-surface-evidence-v2",
+    "subject_snapshot": SUBJECT,
+    "observed_at": "2020-01-01T00:00:00Z",
     "target_url": "https://example.gov/",
     "documents": [],
 }
@@ -83,6 +104,10 @@ def test_lock_prompt_and_neutral_release_are_exact() -> None:
     assert profile.model == "gpt-6.1-sol"
     assert profile.endpoint == "https://api.openai.com/v1/responses"
     assert release_digest(ROOT / "release.json") == DIGEST
+    assert (
+        json.loads((ROOT / "release.json").read_text())["semantic_contract_version"]
+        == 2
+    )
     assert "openai" not in json.loads((ROOT / "release.json").read_text())
 
 

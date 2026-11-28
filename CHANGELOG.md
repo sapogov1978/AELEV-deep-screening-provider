@@ -1,5 +1,48 @@
 # Changelog
 
+- 2026-11-28: keep generated Graphify graphs, query memory and caches local
+  under ignored `graphify-out/`; no runtime, model or contract change.
+
+- 2026-11-26: selected a separate `sensor-surface-v4` prompt for indirect ACTOR
+  evidence from current first-party technical documentation, help, manuals or
+  concrete functional descriptions of a substantive operation and workflow.
+  Account/authentication/API-key setup and execution belong to the next stage;
+  screening does not require a live output or successful transaction. Bare
+  claims, intake and loading placeholders remain insufficient. Proofs retain
+  exact current-document URL/digest binding and distinguish documentation from
+  tested execution. V3 and historical results/admissions remain unchanged. Model,
+  reasoning, budgets, schemas, media, dependencies and transport are unchanged.
+  New immutable-image and representative real-material quality admission remain
+  separate; no runtime, inference or deployment is part of this source change.
+
+- 2026-11-24: clarified the unreleased SENSOR threshold after a real outgoing
+  proposal cited only November2023–January2024 entries at November2026 research
+  time. Require continuity and evidence of current continuation, without a
+  universal age cutoff or a new collection/action requirement. Monthly/annual
+  cycles and independently evidenced ACTOR remain eligible. Planned validation:
+  exact frozen Portfolio Frontier negative and Smallcap positive, preserving
+  their actual policy and observation times. Forecast:10–15 minutes for the
+  prompt, immutable local build and bounded qualification; human acceptance and
+  production admission remain separate.
+
+- 2026-11-24: refined the unreleased sensor-surface-v3 ACTOR evidence threshold:
+  require both a substantive thematic function and an observed usable state or
+  output. An entry screen, option labels or promised follow-up alone cannot
+  establish that capability, and unknown_scope cannot excuse essential missing
+  proof. Forms remain eligible when actually evidenced; no external action,
+  domain ban, model parameter, schema or runtime change is introduced. A fresh
+  immutable build and real-material quality evaluation remain required.
+
+- 2026-11-24: versioned the neutral Deep semantic contract and sensor-surface-v3
+  prompt for thematic SENSOR/ACTOR/BOTH results. Required owner policy snapshot,
+  research-start timestamp and current-document typed proofs; bounded same-policy
+  approved feedback permits an acceptable label set without forcing a verdict.
+  Static claims/loading or unproved roles require REVIEW. Retained the opaque v1
+  envelope, explicit legacy history reads, binary-media handling, model/medium/
+  8192/store=false, mTLS and transport. Offline negative tests cover foreign
+  evidence, role mismatch, missing/tampered context and invalid feedback; semantic
+  quality and new immutable image admission remain separate, unexecuted gates.
+
 - 2026-11-24: replaced the identity-agent delivery receiver with explicit owner-managed `pem-files-v1` and the existing ADR-0166 full-set lifecycle report. Exact peer mTLS, key/chain/purpose checks, hot reload and session trust remain. Owner settings/report IDs are explicit, with no global filename, issuer access, new dependency, model/prompt or opaque contract change. Real-TLS fixtures cover lifecycle failures and rotation; new source/image security admission remains separate.
 
 ## Unreleased

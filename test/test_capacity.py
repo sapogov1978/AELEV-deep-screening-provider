@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import httpx
 import pytest
-from test_provider import OUTPUT, api_response, envelope, request, settings
+from test_provider import MODEL_INPUT, OUTPUT, api_response, envelope, request, settings
 
 from aelev_deep_screening_provider.app import create_app
 from aelev_deep_screening_provider.engine import Engine, ProviderUnavailable
@@ -30,7 +30,7 @@ def test_overlapping_http_inference_is_busy_without_a_second_upstream_call() -> 
     app = create_app(engine, engine.settings.release_digest)
     try:
         with ThreadPoolExecutor(max_workers=1) as pool:
-            first = pool.submit(engine.infer, {"documents": []})
+            first = pool.submit(engine.infer, MODEL_INPUT)
             assert entered.wait(2)
             try:
                 response = asyncio.run(request(app, "POST", "/v1/infer", envelope()))
@@ -40,7 +40,7 @@ def test_overlapping_http_inference_is_busy_without_a_second_upstream_call() -> 
             finally:
                 release.set()
             assert first.result(timeout=2) == OUTPUT
-        assert engine.infer({"documents": []}) == OUTPUT
+        assert engine.infer(MODEL_INPUT) == OUTPUT
         assert calls == 2
     finally:
         release.set()
@@ -60,8 +60,8 @@ def test_upstream_timeout_releases_capacity_for_the_next_request() -> None:
     engine = Engine(settings(), httpx.MockTransport(respond))
     try:
         with pytest.raises(ProviderUnavailable, match="PROVIDER_DEADLINE_EXCEEDED"):
-            engine.infer({"documents": []})
-        assert engine.infer({"documents": []}) == OUTPUT
+            engine.infer(MODEL_INPUT)
+        assert engine.infer(MODEL_INPUT) == OUTPUT
         assert calls == 2
     finally:
         engine.close()

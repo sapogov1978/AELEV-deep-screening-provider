@@ -72,6 +72,43 @@ configuration.
 
 ## Admission
 
+### Semantic version2
+
+Select the new neutral release with `semantic_contract_version:2` only after the
+functional owner's receiver supports the
+[public sensor/actor schema](contracts/sensor-surface-evidence-v2.json).
+The opaque envelope stays version1. Supply actual own-Kafka `subject_snapshot`
+and research-start `observed_at`, not a placeholder policy, timestamp or digest.
+The provider verifies snapshot canonical SHA, current document citations and
+typed proof kinds; it does not acquire policy, browse, implement connectors or
+perform an interaction. Static claims and unknown functionality should be REVIEW.
+
+If using approved corrections, supply optional `quality_feedback` for the same
+PMS policy_ref, <=4 unique cases/32768 canonical UTF-8 JSON bytes. Each case's
+`correct_labels` can contain an allowed set such as [UNSUITABLE,REVIEW]. A human
+rejection must not automatically be turned into a proven negative. Keep the
+original material URL/digest/excerpt and reason; do not add these examples to
+current documents merely to make their citations eligible. Feedback is guidance,
+not the individual `operator_selection` override.
+
+Review typed explanations against real source material. A working schema and
+URL/digest match are not evidence that dates, metrics or interfaces are usable.
+Do not count loading placeholders, a wallet button, a bare API claim or a static
+promotional page alone as a valid outgoing source. Under prompt v4, current
+first-party technical documentation, help, manuals or concrete functional
+descriptions can establish a substantive ACTOR operation and workflow indirectly.
+The proof names the operation, prerequisites and intended result, without
+claiming a tested transaction. Account registration, authentication, API keys,
+configuration and execution are deferred to the next stage; their absence alone
+is not a missing-capability blocker. Keep unverified access/execution conditions
+in unknown_scope. The access-point and proof URLs must still be actual current
+collected documents: do not present an unfetched authenticated endpoint as
+observed evidence. The owner controls any
+explicit human-approval/publication gate; provider output is never confirmation.
+Existing results, uncertain submissions and historical release evidence are not
+rewritten or retried by this change. Rebuild and qualify the new image/prompt;
+do not reuse an admission for the old immutable image.
+
 For multimedia evaluation, collect and retain the source bytes under the
 functional owner's budgets, then supply their exact URL, MIME type, base64 and
 SHA-256. The provider accepts at most 512 KiB per attachment and 512 KiB total;

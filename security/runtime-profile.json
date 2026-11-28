@@ -1,22 +1,22 @@
 {
   "schema_version": 1,
   "profile": "opaque-python-provider-bookworm-v1",
-  "reviewed_at": "2026-11-24T10:39:49.825381+00:00",
-  "scope": "Current owner-managed PEM/lifecycle receiver source reviewed on 2026-11-24; see docs/audit/runtime-security-20261124.md. No new image scan, signature, live quality or production issuer admission is claimed. Historical restricted-runtime baseline (not qualification of this rebuilt image): Default opaque mTLS entrypoint, corrected current-handshake admission under ADR-0002; Python 3.13.7 / Debian Bookworm, UID 10001, read-only root, zero capabilities and no-new-privileges. Source/TLS review: docs/audit/runtime-security-20261113.md. Existing exact CVE/package conditions remain mandatory. Not general-purpose OS use or platform/site admission.",
+  "reviewed_at": "2026-11-26T17:02:13.460786+00:00",
+  "scope": "Source-current prompt-v4 documented-ACTOR review: docs/audit/actor-documentation-source-20261126.md. Historical semantic-v2 and owner-PKI reviews retain their exact scope. New v4 changes prompt/lock only; the semantic-v2 descriptor/digest, application code, model, reasoning, budgets, schema, media, dependencies and mTLS transport are unchanged. New image/execution identity and owner instruction scope require fresh admission. No immutable-image scan, signature, model-quality result or deployment admission is claimed. Existing exact CVE/package conditions and runtime controls remain mandatory.",
   "python_version": "3.13.7",
   "application_sources_sha256": {
     "src/aelev_deep_screening_provider/__init__.py": "aecc1815495051fb9cd640d10ec35182ac802034b91e9c05731039b9b0b048c7",
     "src/aelev_deep_screening_provider/__main__.py": "17ab63547deb02d974187f69cffb7253264de815ac511f16b34b8cdb91d7d21a",
     "src/aelev_deep_screening_provider/app.py": "a2e43473de63bee71081a6f97e4fcb7e4f0c9f66dbc2b02dddeafa42bc65c25a",
-    "src/aelev_deep_screening_provider/contract.py": "dafceb2623b487c0a526fdd1e42d26557e5c41810ca33cffc6c3ec3a20a00b2a",
-    "src/aelev_deep_screening_provider/engine.py": "d66a859964bfc8ebe71d3e99768acf3c33fc5faa1a0d7e40950e608a83a50e75",
+    "src/aelev_deep_screening_provider/contract.py": "eb012c461b354c8432ee493d0a190b1e0fb5cbabe8155082bbb43ccb9eaebeac",
+    "src/aelev_deep_screening_provider/engine.py": "abf3b33d456052e9c3164e999d72a4069c8cd1b2d63dc1f1e6f09012380ff85e",
     "src/aelev_deep_screening_provider/health.py": "98d1b26f17c0d9fe66007850cae08e922b7f7151e440f434172902a3f8a53f90",
     "src/aelev_deep_screening_provider/media.py": "3e8ebb9ed73a3a9974a7a40f8e4339ba79e1d3c3e765e84f32628378d2ac71fa",
     "src/aelev_deep_screening_provider/tls_identity.py": "d4e1e3b4c3747c3597d958fa9d6907b8066a3dd0e97bae52530ef8447e4a0b97",
     "src/aelev_deep_screening_provider/tls_server.py": "5365715854cd85fc0ff4d29813193197fd83b11ec31b1847a7cad53d66b272e4"
   },
   "dependency_lock_sha256": "5f69f6ec0ae7ca9daa3514d76b70efc1e6891d68ce3c31370b9993a0e3bce22b",
-  "provider_lock_sha256": "9f516fc3a16fd33e9a03c518ada6ea5a493f8f191011c6f8dd2365079b789f36",
+  "provider_lock_sha256": "feca7403af38f4583e0a82a655bd7de1bed59963219a35938e8367d33f99fd69",
   "runtime_dependencies": {
     "annotated-doc": "0.0.5",
     "annotated-types": "0.8.0",
@@ -43,7 +43,7 @@
     "decision": "CURRENT_HANDSHAKE_TRUST_AND_PEER_LIFECYCLE_REVIEWED",
     "record": "docs/adr/0002-session-trust-lifecycle.md",
     "new_dependencies": false,
-    "inference_and_media_sources_unchanged": true,
-    "scope": "Default mTLS entrypoint. Every HTTP dispatch requires the actual handshake context still be current; a changed or withdrawn generation fails before inference. Initial SNI callback context remains retained. Model, prompt, media, dependency locks and CVE-specific exclusions remain unchanged; runtime controls, exact-image scans and effective CA checks are mandatory."
+    "inference_and_media_sources_unchanged": false,
+    "scope": "Default mTLS entrypoint is unchanged. Every HTTP dispatch requires the actual handshake context still be current; changed or withdrawn material fails before inference. Initial SNI callback context remains retained. Semantic input/output validation and prompt/release changed under ADR-0004; model execution parameters, media, dependencies, OS/base and CVE-specific exclusions are unchanged. Runtime controls, exact-image scans, effective CA and fresh semantic quality admission remain mandatory."
   }
 }
