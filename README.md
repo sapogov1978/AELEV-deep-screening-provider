@@ -1,5 +1,7 @@
 # AELEV Deep Screening Provider
 
+Документация: [локальная карта выпуска](DOCUMENTATION.md) и [карточка провайдера в энциклопедии AELEV](https://github.com/sapogov1978/aelev/blob/main/docs/encyclopedia/deep-provider.md). Энциклопедия хранит снимки по исходным commit; документация конкретного выпуска остаётся в этом репозитории.
+
 Independent black-box implementation of the Deep Screening
 `SENSOR_SURFACE` compute contract. The image receives owner-collected site
 material over mutually authenticated HTTPS and calls the OpenAI Responses API.

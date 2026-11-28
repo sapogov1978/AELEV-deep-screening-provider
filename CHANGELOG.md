@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-11-28: добавлены ссылка README на карточку Deep Provider в энциклопедии AELEV, локальная карта DOCUMENTATION.md и постоянное правило в AGENTS.md. Собственные документы выпуска остаются нормативным и эксплуатационным источником; зеркало привязано к исходному commit и не является зависимостью сборки или работы. SPEC, руководства, ADR, схемы и locks сохранены. Оценка до правки — 3–5 минут на навигацию и проверку ссылок.
+
 - 2026-11-28: keep generated Graphify graphs, query memory and caches local
   under ignored `graphify-out/`; no runtime, model or contract change.
 
