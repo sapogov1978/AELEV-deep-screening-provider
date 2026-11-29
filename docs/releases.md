@@ -1,6 +1,6 @@
 # Выпуски и результаты проверок
 
-Отчёты аудита предыдущих выпусков хранятся в [docs/audit](audit/).
+Общий порядок и история проверок собраны в [архиве AELEV](https://github.com/sapogov1978/aelev/blob/main/docs/reports/audit/INDEX.md#deep-screening-provider).
 
 ## Проверенный образ
 
@@ -9,6 +9,10 @@
 | v0.2.4 | `af4968b7cca397261a98d1b2c5d22cff6e3b1260` | `sha256:f9f732515f66855d4b3744b682276e1d99ff3f2f9fa1d327e0353109a22ab213` | [Отчёт](https://github.com/sapogov1978/AELEV-deep-screening-provider/blob/aedf700205d0b127fab875e4736ef070f2ddff7a/docs/audit/provider-release-v0.2.4-20261113.md) |
 
 Результаты относятся к указанному образу и условиям проверки в отчёте.
+
+## Локальная проверка sensor-surface-v5
+
+30 ноября 2026 года из текущих исходников собран локальный образ `linux/arm64` с идентификатором `sha256:15bef52d80782059f72e50d3d230f7fd6e1a5b8f13df3c1c0fdfce1cbd891003`. Прошли 124 теста, включая две проверки контейнера без сети, и проверка состава среды в обоих интерпретаторах Python. Дополнительный запрос к `POST /v1/analyze` с заменой внешнего API проверил передачу PDF, CSV и PNG, HTTP 422 при несовпадении хеша файла и HTTP 503 при неверной паре URL и хеша доказательства. [Тесты образа](../test/test_image_health.py) · [Проверка состава образа](../tools/runtime_surface_probe.py)
 
 ## Подключение новой версии
 

@@ -16,7 +16,7 @@
     "src/aelev_deep_screening_provider/tls_server.py": "5365715854cd85fc0ff4d29813193197fd83b11ec31b1847a7cad53d66b272e4"
   },
   "dependency_lock_sha256": "5f69f6ec0ae7ca9daa3514d76b70efc1e6891d68ce3c31370b9993a0e3bce22b",
-  "provider_lock_sha256": "feca7403af38f4583e0a82a655bd7de1bed59963219a35938e8367d33f99fd69",
+  "provider_lock_sha256": "ce4f881ef5e140bae51a71bbb804a2bc3e25bfe282d725426eaf19146a148dc5",
   "runtime_dependencies": {
     "annotated-doc": "0.0.5",
     "annotated-types": "0.8.0",
