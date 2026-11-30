@@ -2,6 +2,12 @@
 
 Общий порядок и история проверок собраны в [архиве AELEV](https://github.com/sapogov1978/aelev/blob/main/docs/reports/audit/INDEX.md#deep-screening-provider).
 
+## Состав v0.3.0
+
+В v0.3.0 закреплена инструкция `sensor-surface-v5`. Провайдер принимает запросы `SENSOR_SURFACE` через `POST /v1/analyze`, сообщает готовность через `GET /readyz` и живость через `GET /healthz`. Клиент Deep Screening должен поддерживать эти маршруты и семантический профиль `sensor-surface-evidence-v2`. [Спецификация](../SPEC.md)
+
+Проверка допуска блокирует нерассмотренные находки `HIGH` и `CRITICAL` по `CVE-2026-76844`. Для установки используйте хеш подписанного образа из карточки выпуска GitHub. Владелец Deep Screening принимает отдельное решение о рабочем допуске по результатам оценки точного образа. [Правила проверки](../SPEC.md#готовность-и-выпуск) · [Карточки выпусков](https://github.com/sapogov1978/AELEV-deep-screening-provider/releases)
+
 ## Проверенный образ
 
 | Выпуск | Исходный коммит | Хеш образа | Результаты |
